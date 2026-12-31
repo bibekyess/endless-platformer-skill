@@ -5,7 +5,8 @@ import { road, rng } from './road.js';
 import { Art } from './art.js';
 import { Scenery } from './scenery.js';
 import { Snd } from './sound.js';
-import { $, S, I, UI, calm, touch, listen, letGo, comboOf } from './ui.js';
+import { $, S, UI, calm, touch, listen, comboOf } from './ui.js';
+import { I, letGo } from './input.js';
 import { me, startRun, submit, logRun, retry, today } from './net.js';
 let scene,
   game,
@@ -795,13 +796,14 @@ class Road extends Phaser.Scene {
         to = dir * F.speed;
       if (!this.stun) p.setVelocityX(b.velocity.x + Phaser.Math.Clamp(to - b.velocity.x, -a, a));
       if (play && this.t - this.want <= F.buffer && this.t - this.last <= F.coyote) {
-        p.setVelocityY(F.jump * (I.jump ? 1 : 0.7));
+        p.setVelocityY(F.jump);
         this.want = this.last = -9;
         this.jumping = true;
+        this.jumpedAt = this.t;
         Snd.fx('jump');
         this.squish(0.84, 1.18);
         this.puff.explode(4, p.x, b.bottom);
-      } else if (this.jumping && !I.jump && !this.sprung && b.velocity.y < 0) {
+      } else if (this.jumping && !I.jump && !this.sprung && b.velocity.y < 0 && this.t - this.jumpedAt >= F.minJump) {
         p.setVelocityY(b.velocity.y * F.cut);
         this.jumping = false;
       }

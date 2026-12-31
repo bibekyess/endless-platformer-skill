@@ -49,3 +49,14 @@ enemies, so also run `npm run test:play -- sections <id>`.
 - Aim for a first run of 30 to 60 seconds and a strong run of 2 to 3 minutes.
 - Score: distance, collectibles and stomps. The combo multiplier grows without a hit and resets on one, so it rewards
   risk. If you change points, update the limits in `src/limits.js`.
+
+## Keep later places interesting
+
+New colours alone feel like the same level again. Give each place one idea of its own that changes how it is played, and make
+it a little stronger each time the places repeat. For example: darkness with a small circle of light, gusts of wind, moving
+platforms, or a chaser that surges after a warning. Rules for all of them:
+
+- One idea for each place, announced with a short tip the first time.
+- Always give a warning that can be seen before the danger comes.
+- Every section must still be possible under it. `npm run check` doesn't know about such effects, so run the bots.
+- Let the first place stay plain, so that new players can learn to run and jump.

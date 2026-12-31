@@ -214,7 +214,11 @@ h2 {
   margin: 0 0 14px;
   max-width: 34em;
 }
+/* Centred by flex, so the label stays in the middle whatever the font or element */
 .go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: #f2744e;
   color: #2a1015;
   font:
@@ -364,6 +368,32 @@ dd {
 #pad .lock {
   visibility: hidden;
 }
+/* Jump is the button used most: larger, and well away from Dash */
+#pad div {
+  align-items: flex-end;
+}
+#pad div:last-child {
+  gap: 26px;
+}
+#pad [data-k='jump'] {
+  width: 92px;
+  height: 92px;
+  font-size: 20px;
+}
+/* Upright phones: smaller, so Dash also keeps its distance from the right arrow */
+@media (max-width: 440px) {
+  #pad button {
+    width: 62px;
+    height: 62px;
+  }
+  #pad [data-k='jump'] {
+    width: 84px;
+    height: 84px;
+  }
+  #pad div:last-child {
+    gap: 18px;
+  }
+}
 @media (pointer: coarse) {
   #pad:not([hidden]) {
     display: flex;
@@ -372,6 +402,7 @@ dd {
     right: 16px;
     bottom: 16px;
     justify-content: space-between;
+    align-items: flex-end;
     pointer-events: none;
   }
   #pad button {
@@ -492,6 +523,11 @@ dd {
 #panel.menu {
   background: #0d2b33bd;
 }
+#f {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
 label {
   display: block;
   font-weight: 700;
@@ -544,7 +580,7 @@ ol {
   padding: 0;
   font-variant-numeric: tabular-nums;
 }
-li {
+:where(.board, .log) li {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr) auto;
   gap: 8px;
@@ -553,22 +589,22 @@ li {
   padding: 0 8px;
   border-radius: 6px;
 }
-li span:nth-child(2) {
+:where(.board, .log) li span:nth-child(2) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-li.win {
+:where(.board, .log) li.win {
   background: #b63a42;
   font-weight: 700;
 }
-li.me {
+:where(.board, .log) li.me {
   outline: 2px solid #ffd978;
 }
-li.gap {
+:where(.board, .log) li.gap {
   margin-top: 8px;
 }
-li svg {
+:where(.board, .log) li svg {
   height: 18px;
   vertical-align: -3px;
   margin-left: 6px;
@@ -593,7 +629,7 @@ li svg {
   }
 }
 @media (max-height: 460px) {
-  li {
+  :where(.board, .log) li {
     min-height: 26px;
   }
   .board {
@@ -605,18 +641,18 @@ li svg {
 }
 
 /* My runs */
-li.run {
+:where(.board, .log) li.run {
   grid-template-columns: 34px minmax(0, 1fr) auto 84px;
 }
-li.run span:nth-child(3) {
+:where(.board, .log) li.run span:nth-child(3) {
   opacity: 0.8;
   font-size: 15px;
 }
-li.run span:last-child {
+:where(.board, .log) li.run span:last-child {
   text-align: right;
   font-weight: 700;
 }
-li small {
+:where(.board, .log) li small {
   color: #ffd978;
   font-size: 13px;
 }
@@ -676,10 +712,10 @@ li small {
   }
 }
 @media (max-height: 460px), (max-width: 420px) {
-  li.run {
+  :where(.board, .log) li.run {
     grid-template-columns: 30px minmax(0, 1fr) auto;
   }
-  li.run span:nth-child(3) {
+  :where(.board, .log) li.run span:nth-child(3) {
     display: none;
   }
 }

@@ -9,7 +9,8 @@ a variable, React state or memory: those are lost on refresh.
   middle of a run loses that run only.
 - **My runs** lists all attempts, highest score first, with date, distance and score. The menu shows the best five.
 - A card at the top shows the nickname, best score, run details and time played. It fits one phone screenshot.
-- If the browser refuses to save, the game-over screen tells the player to take a screenshot now.
+- If the browser refuses to save, runs are kept in memory until the page closes. The menu, My runs and the game-over screen all
+  say so (`me.kept`). This is normal for a page shown inside another site: see `publishing.md`.
 
 | File | Role |
 | --- | --- |
@@ -25,7 +26,8 @@ Saved under `<KEY>:runs`, `<KEY>:name` and so on. One run looks like this:
 
 ## Rules
 
-- Read and write inside `try/catch`. Private windows and full storage throw errors.
+- Read and write inside `try/catch`. Private windows, locked frames and full storage throw errors.
+- Never write "saved" on screen without checking `me.kept`.
 - Check saved data when loading it (`cleanRuns`), so one damaged entry can't break the menu.
 - Use a different `KEY` for each game. Games on the same web address share one localStorage.
 - Don't change `KEY`, or the web address, once people are playing: their scores would seem to vanish.

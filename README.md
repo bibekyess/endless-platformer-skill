@@ -1,8 +1,11 @@
 # Endless Platformer Skill
 
-An agent skill for making your own pixel-art run-and-jump game with Korean flavour: hanbok, hanok villages, Jeju's canola
-fields and gimbap to collect. Your coding agent starts from a finished, tested game and turns it into yours, in this style or
-any other. The result is **one HTML file** that runs in any browser, on desktop or phone.
+An agent skill for making cute pixel-art run-and-jump games. Your coding agent starts from a finished, tested game and turns it
+into yours: any hero, any world, any language. The result is **one HTML file** that runs in any browser, on a computer or
+a phone.
+
+The sample game has a Korean storybook look, with hanbok, hanok villages, Jeju's canola fields and gimbap to collect. Keep it, or
+replace it with your own.
 
 ![The sample game's four places](docs/preview.png)
 
@@ -11,8 +14,11 @@ any other. The result is **one HTML file** that runs in any browser, on desktop 
 - **A complete sample game:** Bori, a fox kid in hanbok, runs through four storybook Korean places
 - **All art, music and sound made in code:** no image or audio files to manage
 - **Endless road:** hand-made sections, a new order every day, and rising difficulty
-- **Saved scores:** every run is kept in the browser and listed from highest to lowest
-- **Real tests:** a check that every jump is possible, and a bot that plays the game
+- **Made for phones too:** large touch buttons, forgiving jumps, and sound that comes back after a call
+- **Saved scores:** every run is kept in the browser and listed from highest to lowest. Where a page isn't allowed to save, the
+  game says so
+- **Real tests:** a check that every jump is possible, a bot that plays the game, touch tests on an emulated phone, and a test
+  of the finished file, also locked inside another page
 
 Built with [Phaser 4](https://phaser.io) and [Vite](https://vite.dev). Runs on a small machine: no GPU, 4 GB of RAM.
 
@@ -41,6 +47,27 @@ npm run build
 ```
 
 Then open `dist/index.html` in a browser.
+
+## Test it
+
+The browser tests need Playwright and Chromium: `npm i -D playwright && npx playwright install chromium`. Copies that are
+already installed are found automatically.
+
+| Command | What it does | About |
+| --- | --- | --- |
+| `npm run test:quick` | Section check, build, unit tests, then plays the finished file | 1 min |
+| `npm run test:touch` | Tap and hold jumps, sliding between buttons, stuck buttons | 30 s |
+| `npm run test:e2e` | Real players, saved runs, the optional leaderboard | 1-2 min |
+| `npm run test:play -- sections` | A bot crosses every road section | 2-5 min |
+| `npm run test:play -- runs` | Full runs, with screenshots | 2-5 min |
+| `npm run test:play -- ends` | One run until the chaser wins | up to 4 min |
+
+Times are for a machine without a GPU. Use `test:quick` after small changes and the rest before you publish.
+
+## Publish it
+
+Put `dist/index.html` on any static host. If a tool shows it inside its own page, scores may not be saved there: see
+[publishing.md](skills/endless-platformer/references/publishing.md). Try the final link on a real phone before you share it.
 
 The fonts load from Google Fonts, so players' browsers contact Google. Offline, the game uses system fonts instead. To avoid
 the request, remove the font link from `index.html`.

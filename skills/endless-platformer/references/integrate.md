@@ -9,7 +9,7 @@
 5. In React or Vue, keep the game outside the component tree: a page of its own is simplest. It listens on `window` and
    fills the screen.
 
-The output must be one file. Check that `dist` holds only `index.html`. Do not add image, sound or font files unless they
+The output must be one file. Check that `dist` holds only `index.html`, and run `npm run test:smoke` on it. Do not add image, sound or font files unless they
 are imported so that Vite inlines them. The fonts come from Google Fonts with a system fallback; remove the link if the
 game must work offline.
 

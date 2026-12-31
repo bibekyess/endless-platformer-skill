@@ -1,11 +1,10 @@
 // Real players in real browsers on the built single file, for both settings of "scores" in game.json.
-import {createRequire} from 'node:module';import {mkdtempSync,mkdirSync,readFileSync,readdirSync} from 'node:fs';import {tmpdir} from 'node:os';import path from 'node:path';import http from 'node:http';import {fileURLToPath} from 'node:url';import {build} from 'vite';import {KEY} from '../src/config.js';import {makeServer} from '../server/server.mjs';
-let chromium,devices;for(const p of[import.meta.url,process.cwd()+'/x.js']){try{({chromium,devices}=createRequire(p)('playwright'));break}catch{}}if(!chromium){console.error('Playwright is missing. Run: npm i -D playwright && npx playwright install chromium');process.exit(2)}
+import {mkdtempSync,mkdirSync,readFileSync,readdirSync} from 'node:fs';import {tmpdir} from 'node:os';import path from 'node:path';import http from 'node:http';import {fileURLToPath} from 'node:url';import {build} from 'vite';import {KEY} from '../src/config.js';import {makeServer} from '../server/server.mjs';import {launch,devices,workers} from './browser.mjs';
 const root=fileURLToPath(new URL('..',import.meta.url)),file=JSON.parse(readFileSync(path.join(root,'game.json'),'utf8')),tmp=()=>mkdtempSync(path.join(tmpdir(),'e2e-'));mkdirSync('playtest-out',{recursive:true});
 // device: no event, the default. server: an event that is open now
 const game=scores=>({...file,scores,event:scores==='server'?{start:new Date(Date.now()-864e5).toISOString(),end:new Date(Date.now()+3*864e5).toISOString(),utcOffsetHours:2,message:'Test event',winners:2}:null});
 const page=async c=>{const out=tmp();process.env.VITE_GAME=JSON.stringify(c);await build({root,logLevel:'error',build:{outDir:out,emptyOutDir:true}});delete process.env.VITE_GAME;if(readdirSync(out).join()!=='index.html')throw new Error('the build is not one file');return path.join(out,'index.html')};
-const b=await chromium.launch();let bad=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)bad++};
+const b=await launch();let bad=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)bad++};
 const errs = [];
 const host = async f => { // any plain file server, with nothing else behind it
   const html = readFileSync(f), s = http.createServer((q, r) => { r.writeHead(q.url === '/' ? 200 : 404, { 'content-type': 'text/html' }); r.end(q.url === '/' ? html : ''); });
@@ -28,8 +27,8 @@ const play = async (p, ms) => { // run right for a while, then let the mist catc
 };
 const scores = async p => (await p.locator('.log li span:last-child').allTextContents()).map(s => +s.replace(/,/g, ''));
 
-async function device() {
-  const h = await host(await page(game('device'))), a = await open(h.url, { viewport: { width: 1000, height: 560 } }), calls = [];
+async function device(built) {
+  const h = await host(built), a = await open(h.url, { viewport: { width: 1000, height: 560 } }), calls = [];
   a.on('request', r => r.url().includes('/api/') && calls.push(r.url()));
   await start(a, '민지'); await play(a, 500);
   ok((await a.textContent('#place')).includes('number 1 of your 1 run'), 'device: first run is logged');
@@ -60,12 +59,12 @@ async function device() {
   h.stop();
 }
 
-async function server() {
-  const c = game('server'), s = makeServer({ page: await page(c), dataDir: tmp(), game: c });
+async function server(built) {
+  const c = game('server'), s = makeServer({ page: built, dataDir: tmp(), game: c });
   await new Promise(r => s.server.listen(0, r));
-  const url = `http://127.0.0.1:${s.server.address().port}/`, placed = p => p.waitForFunction("document.getElementById('place')?.textContent.includes('leaderboard')", { timeout: 50000 });
+  const url = `http://127.0.0.1:${s.server.address().port}/`, placed = p => p.waitForFunction("document.getElementById('place')?.textContent.includes('leaderboard')", null, { timeout: 50000 });
   const a = await open(url, { viewport: { width: 1000, height: 560 } }), d = await open(url, devices['iPhone 13']);
-  await a.waitForFunction("document.getElementById('board').textContent.includes('Ends')", { timeout: 8000 });
+  await a.waitForFunction("document.getElementById('board').textContent.includes('Ends')", null, { timeout: 8000 });
   await start(a, '민지'); await play(a, 1500); await placed(a);
   await start(d, '민지'); await d.waitForFunction("document.getElementById('err')?.textContent");
   ok((await d.textContent('#err')).includes('already'), 'server: a taken nickname is refused');
@@ -75,8 +74,10 @@ async function server() {
   ok(await a.locator('#board li.win').count() === 2 && await a.locator('#board li.me').count() === 1, 'server: both players shown, winner stars on, own row marked');
   s.server.close(); s.server.closeAllConnections();
 }
-await device();
-await server();
+// Build one after the other: the setting is passed through the environment. Then play both, together if there is room
+const pages = [await page(game('device')), await page(game('server'))];
+if (workers > 1) await Promise.all([device(pages[0]), server(pages[1])]);
+else { await device(pages[0]); await server(pages[1]); }
 ok(!errs.length, 'no browser errors ' + errs.join(' | '));
 await b.close();
 process.exit(bad ? 1 : 0);

@@ -16,6 +16,16 @@ argument to leave it out.
 - If the hero's size changes, change its body `setSize` and `setOffset` in `main.js`, and `BW`, `BH` in
   `scripts/validate-chunks.mjs`.
 
+## Making it cute
+
+- Big head, small body: the head is about half the height. Eyes sit low and wide apart, with one light pixel in each.
+- Round the corners and keep the shape simple. A player should know the hero from its outline alone.
+- Give the hero one thing to remember, such as a scarf, a hat or a lantern, in a colour nothing else uses.
+- Few colours, all warm or all cool in the shadows, with a dark tinted outline instead of black.
+- Movement does most of the work: a blink, a bouncing tail or ears, a squash on landing, a small puff of dust.
+- Enemies are funny or grumpy, not frightening. They should look different from the hero in shape, not only in colour.
+- Show the hero on the first screen, with one sentence about who they are and why they run.
+
 ## Adding a place
 
 1. Add an entry to `THEMES`: four sky colours from top to horizon, `haze`, ground colours, `props`, weather and light.

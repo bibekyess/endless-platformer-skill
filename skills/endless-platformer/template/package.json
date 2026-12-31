@@ -12,6 +12,9 @@
     "build": "npm run check && vite build",
     "start": "node server/server.mjs",
     "winners": "node server/server.mjs winners",
+    "test:quick": "npm run build && npm run test:unit && npm run test:smoke",
+    "test:smoke": "node scripts/smoke.mjs",
+    "test:touch": "node scripts/playtest.mjs touch",
     "test:play": "node scripts/playtest.mjs",
     "test:e2e": "node scripts/e2e.mjs",
     "test:unit": "node --test scripts/runs.test.mjs scripts/server.test.mjs"

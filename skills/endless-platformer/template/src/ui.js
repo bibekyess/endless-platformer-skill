@@ -1,26 +1,26 @@
-// Menus, HUD and input. Names come from other people, so they always pass through esc().
+// Menus and HUD. Names come from other people, so they always pass through esc().
 import './style.css';
 import { Snd } from './sound.js';
 import { me, board, join, game, event, phase, now, cleanName, shared } from './net.js';
 import { bestRun, counts } from './runs.js';
+import { listenInput } from './input.js';
 
 export const $ = i => document.getElementById(i),
   calm = matchMedia('(prefers-reduced-motion:reduce)').matches,
   touch = matchMedia('(pointer:coarse)').matches;
 export const S = {
-    state: 'menu',
-    hp: 3,
-    score: 0,
-    dist: 0,
-    gimbap: 0,
-    stomps: 0,
-    pouches: 0,
-    streak: 0,
-    time: 0,
-    spicy: 0,
-    run: null,
-  },
-  I = { left: 0, right: 0, jump: 0, dash: 0, hit: {} };
+  state: 'menu',
+  hp: 3,
+  score: 0,
+  dist: 0,
+  gimbap: 0,
+  stomps: 0,
+  pouches: 0,
+  streak: 0,
+  time: 0,
+  spicy: 0,
+  run: null,
+};
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
   n = x => Number(x).toLocaleString('en');
 const flame = on =>
@@ -49,6 +49,8 @@ const left = ms => {
   const h = Math.ceil(ms / 36e5);
   return h > 48 ? Math.ceil(h / 24) + ' days' : h > 1 ? h + ' hours' : 'less than an hour';
 };
+// Shown wherever scores are listed when the browser refuses to save them, so nobody is promised a score that will vanish
+const NOT_KEPT = 'Not saved: this list is lost when you close or reload the page.';
 export const comboOf = s => Math.min(5, 1 + Math.floor(s / 10));
 export const UI = {
   act: {},
@@ -86,10 +88,12 @@ export const UI = {
     $('hud').hidden = $('pad').hidden = $('spicy').hidden = true;
     $('tip').textContent = '';
     $('card').className = '';
-    ($('panel').querySelector('input:placeholder-shown') || $('panel').querySelector('.go')).focus({
-      preventScroll: true,
-      focusVisible: false,
-    });
+    // Inside another page, a browser refuses focus until the player has touched the game
+    if (self === top || navigator.userActivation?.hasBeenActive)
+      ($('panel').querySelector('input:placeholder-shown') || $('panel').querySelector('.go')).focus({
+        preventScroll: true,
+        focusVisible: false,
+      });
   },
   hide() {
     $('panel').hidden = true;
@@ -122,7 +126,7 @@ export const UI = {
       return `<div class="board"><div id="board" aria-live="polite"><h3>Leaderboard</h3><p>Loading scores…</p></div>${all}</div>`;
     return `<div class="board" id="board"><h3>My best runs</h3>${this.note()}${
       runs.length
-        ? `<ol>${runs
+        ? `${me.kept ? '' : `<p>${NOT_KEPT}</p>`}<ol>${runs
             .slice(0, 5)
             .map((r, i) => runRow(r, i, this.latest))
             .join('')}</ol>${all}`
@@ -135,7 +139,7 @@ export const UI = {
       el = $('board');
     if (!el) return;
     if (!b) {
-      el.innerHTML = '<h3>Leaderboard</h3><p>The leaderboard can’t be reached. Your runs are saved on this device.</p>';
+      el.innerHTML = '<h3>Leaderboard</h3><p>The leaderboard can’t be reached.</p>';
       return;
     }
     const over = event && phase() === 'over';
@@ -148,21 +152,21 @@ export const UI = {
     this.show(
       `<div class="best"><p class="who">${esc(b.name || me.name)}</p><p>${counts(b, event) ? 'Best run' : 'Best practice run'}</p><div class="score">${n(b.score)}</div>
    <dl><dt>Distance</dt><dd>${b.dist} m</dd><dt>Gimbap</dt><dd>${b.gimbap}</dd><dt>Stomps</dt><dd>${b.stomps}</dd><dt>Played</dt><dd>${when(b.at)}</dd></dl><p class="what">${esc(game.title)}</p></div>
-   <div class="log"><h2>My runs</h2><p>${n(me.runs.length)} ${me.runs.length === 1 ? 'run' : 'runs'}, highest score first. Saved in this browser only.</p><ol tabindex="0" aria-label="All runs">${me.runs.map((r, i) => runRow(r, i, this.latest)).join('')}</ol><div class="row"><button class="go" data-a="play">Run again</button><button class="go alt" data-a="menu">Menu</button></div></div>`,
+   <div class="log"><h2>My runs</h2><p>${n(me.runs.length)} ${me.runs.length === 1 ? 'run' : 'runs'}, highest score first. ${me.kept ? 'Saved in this browser only.' : NOT_KEPT}</p><ol tabindex="0" aria-label="All runs">${me.runs.map((r, i) => runRow(r, i, this.latest)).join('')}</ol><div class="row"><button class="go" data-a="play">Run again</button><button class="go alt" data-a="menu">Menu</button></div></div>`,
       'menu runs',
     );
   },
   menu() {
     this.show(
       `<div><h1>${esc(game.title)}</h1>${game.subtitle ? `<p class="ko">${esc(game.subtitle)}</p>` : ''}<p>${esc(game.intro)}</p>
-  <form id="f"><label for="nick">Nickname</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Up to 12 letters" value="${esc(me.name)}"><p id="err" role="alert"></p><button class="go">Start running</button></form>
+  <div id="f"><label for="nick">Nickname</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Up to 12 letters" value="${esc(me.name)}"><p id="err" role="alert"></p><button class="go">Start running</button></div>
   <p id="keys" style="margin-top:16px"><b>Arrows</b> or <b>A D</b> run, <b>Space</b> jump, <b>X</b> dash, <b>P</b> pause</p></div>${this.boardBox()}`,
       'menu',
     );
     this.fillBoard();
-    $('f').onsubmit = async e => {
-      e.preventDefault();
-      const b = $('f').querySelector('button');
+    // Not a <form>: a page embedded without permission for forms never receives the submit event
+    const b = $('f').querySelector('button');
+    const go = async () => {
       if (b.disabled) return;
       b.disabled = true;
       Snd.start();
@@ -174,6 +178,10 @@ export const UI = {
       }
       this.act.play();
     };
+    b.onclick = go;
+    $('nick').onkeydown = e => {
+      if (e.key === 'Enter' && !e.isComposing) go();
+    };
   },
   pause() {
     this.show(
@@ -183,7 +191,7 @@ export const UI = {
   },
   over(newBest, place, logged) {
     this.show(
-      `<div><h2>${newBest ? 'New best run' : 'Run over'}</h2><p class="ko" lang="ko">${newBest ? '최고 기록!' : '수고했어요!'}</p><div class="score">${n(S.score)}</div><dl><dt>Distance</dt><dd>${S.dist} m</dd><dt>Gimbap</dt><dd>${S.gimbap}</dd><dt>Stomps</dt><dd>${S.stomps}</dd><dt>Best combo</dt><dd>×${comboOf(S.maxStreak)}</dd></dl><p id="place" role="status">${logged.kept ? `Run ${n(logged.number)}: number ${n(logged.place)} of your ${n(logged.total)} ${logged.total === 1 ? 'run' : 'runs'}.` : 'This browser isn’t keeping scores. Take a screenshot now.'}</p><div class="row"><button class="go" data-a="play">Run again</button><button class="go alt" data-a="menu">Menu</button></div></div>${this.boardBox()}`,
+      `<div><h2>${newBest ? 'New best run' : 'Run over'}</h2><p class="ko" lang="ko">${newBest ? '최고 기록!' : '수고했어요!'}</p><div class="score">${n(S.score)}</div><dl><dt>Distance</dt><dd>${S.dist} m</dd><dt>Gimbap</dt><dd>${S.gimbap}</dd><dt>Stomps</dt><dd>${S.stomps}</dd><dt>Best combo</dt><dd>×${comboOf(S.maxStreak)}</dd></dl><p id="place" role="status">${logged.kept ? `Run ${n(logged.number)}: number ${n(logged.place)} of your ${n(logged.total)} ${logged.total === 1 ? 'run' : 'runs'}.` : 'This page can’t save scores. Take a screenshot now.'}</p><div class="row"><button class="go" data-a="play">Run again</button><button class="go alt" data-a="menu">Menu</button></div></div>${this.boardBox()}`,
       'menu',
     );
     if (shared)
@@ -199,7 +207,9 @@ export const UI = {
                   ? 'The server didn’t accept this score.'
                   : r.saved
                     ? 'No connection. Your score is saved and will be sent next time.'
-                    : 'Saved on this device.';
+                    : me.kept
+                      ? 'Saved on this device.'
+                      : 'Not saved. Take a screenshot now.';
         this.fillBoard();
       });
   },
@@ -218,27 +228,6 @@ export const UI = {
     this.tt = setTimeout(() => ($('tip').textContent = ''), ms);
   },
 };
-const press = (k, v) => {
-  if (v && !I[k]) I.hit[k] = 1;
-  I[k] = v ? 1 : 0;
-};
-export const letGo = () => {
-  ['left', 'right', 'jump', 'dash'].forEach(k => (I[k] = 0));
-  I.hit = {};
-};
-const KEY = {
-  ArrowLeft: 'left',
-  KeyA: 'left',
-  ArrowRight: 'right',
-  KeyD: 'right',
-  Space: 'jump',
-  ArrowUp: 'jump',
-  KeyW: 'jump',
-  KeyZ: 'jump',
-  KeyX: 'dash',
-  ShiftLeft: 'dash',
-  ShiftRight: 'dash',
-};
 export const listen = pause => {
   $('panel').onclick = e => {
     const b = e.target.closest('[data-a]');
@@ -250,30 +239,5 @@ export const listen = pause => {
     UI.mute();
     $('mute').blur();
   };
-  addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT') return;
-    if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) return pause();
-    const k = KEY[e.code];
-    if (!k || S.state !== 'play' || e.ctrlKey || e.metaKey) return;
-    e.preventDefault();
-    if (!e.repeat) press(k, 1);
-  });
-  addEventListener('keyup', e => {
-    const k = KEY[e.code];
-    if (k) press(k, 0);
-  });
-  addEventListener('blur', () => {
-    letGo();
-    if (S.state === 'play') pause();
-  });
-  addEventListener('contextmenu', e => e.preventDefault());
-  document.querySelectorAll('#pad button').forEach(b => {
-    const k = b.dataset.k;
-    b.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      b.setPointerCapture(e.pointerId);
-      press(k, 1);
-    });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => b.addEventListener(n, () => press(k, 0)));
-  });
+  listenInput({ playing: () => S.state === 'play', pause });
 };

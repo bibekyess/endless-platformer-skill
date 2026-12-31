@@ -27,7 +27,9 @@ export const me = {
   get best() { return this.runs[0]?.score || 0; },
   save(k, v) { this[k] = v; return write(k, v); },
 };
-write('id', me.id);
+// False when the browser refuses to save: private windows, full storage, or a page embedded in a sandboxed frame.
+// Runs then stay in memory and are lost on reload, and the screens must say so.
+me.kept = write('id', me.id);
 
 let skew = 0; // the server's clock minus this device's clock
 export const now = () => Date.now() + skew;
@@ -38,7 +40,8 @@ export const today = () => new Date(now() + (event?.utcOffsetHours || 0) * 36e5)
 // Add a finished run to the log. Returns its place among this player's runs, and whether the browser kept it.
 export function logRun(run) {
   const { all, place, number } = addRun(cleanRuns(read('runs', me.runs)), { ...run, name: me.name, at: now() });
-  return { place, number, total: all.length, kept: me.save('runs', all) };
+  me.kept = me.save('runs', all);
+  return { place, number, total: all.length, kept: me.kept };
 }
 
 // ---- Shared leaderboard, only with "scores": "server" ----
@@ -85,8 +88,7 @@ export async function submit(run) {
   const body = { ...run, id: me.id };
   try { return await call('/api/scores', body); } catch (e) {
     if (e.status) return { status: 'rejected' };
-    write('pending', body);
-    return { status: 'offline', saved: true };
+    return { status: 'offline', saved: write('pending', body) };
   }
 }
 
