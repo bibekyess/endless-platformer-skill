@@ -61,6 +61,11 @@ await pool(
       await game.locator('#hud').waitFor();
       // Stand still: the chaser ends the run
       await game.locator('#place').waitFor({ timeout: 45000 });
+      if (screen === 'computer') {
+        for (let i = 0; i < 3; i++) await page.keyboard.press('Space');
+        check(await game.locator('#place').isVisible(), `${name}: pressing Space at the end does not skip the score`);
+      }
+      await page.waitForTimeout(700);
       await page.screenshot({ path: `playtest-out/smoke-over-${screen}-${where}.png` });
       const over = await panel.innerText();
       await game.locator('[data-a=runs]').click();

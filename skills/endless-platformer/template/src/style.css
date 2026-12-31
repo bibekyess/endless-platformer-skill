@@ -244,58 +244,6 @@ h2 {
   gap: 10px;
   margin-bottom: 14px;
 }
-.lv {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.lv button {
-  text-align: left;
-  padding: 0 0 10px;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #1d5560;
-  line-height: 1.2;
-  font-weight: 700;
-  font-size: 15px;
-  display: flex;
-  flex-direction: column;
-}
-.lv button:hover {
-  background: #27697a;
-}
-.lv b {
-  display: block;
-  height: 58px;
-  width: 100%;
-  margin-bottom: 8px;
-  background-size: auto 100%;
-  background-position: 50% 100%;
-  image-rendering: pixelated;
-}
-.lv span {
-  padding: 0 10px;
-}
-.lv .ko {
-  font-size: 15px;
-  margin: 2px 0 4px;
-}
-.lan {
-  display: inline-flex;
-  gap: 4px;
-  padding: 0 10px;
-}
-.lan svg {
-  height: 18px;
-}
-.big .lan,
-.big {
-  padding: 0;
-}
-.big svg {
-  height: 52px;
-}
 dl {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -307,32 +255,6 @@ dd {
   margin: 0;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-.book {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-  gap: 12px 22px;
-  margin-bottom: 16px;
-}
-.book div {
-  display: grid;
-  grid-template-columns: 28px 1fr;
-  gap: 10px;
-  font-size: 15px;
-  line-height: 1.35;
-}
-.book img {
-  width: 28px;
-  image-rendering: pixelated;
-}
-.book strong {
-  display: block;
-  font:
-    400 18px Jua,
-    sans-serif;
-}
-#panel.mid:has(.book) > div {
-  width: min(100%, 820px);
 }
 #keys b {
   color: #ffd978;
@@ -394,6 +316,23 @@ dd {
     gap: 18px;
   }
 }
+@media (max-width: 349px) {
+  #pad button {
+    width: 54px;
+    height: 54px;
+    font-size: 16px;
+  }
+  #pad [data-k='jump'] {
+    width: 74px;
+    height: 74px;
+  }
+  #pad div {
+    gap: 8px;
+  }
+  #pad div:last-child {
+    gap: 12px;
+  }
+}
 @media (pointer: coarse) {
   #pad:not([hidden]) {
     display: flex;
@@ -440,20 +379,11 @@ dd {
     top: 58px;
     font-size: 15px;
   }
-  .lv button {
-    font-size: 14px;
-  }
-  .lv span {
-    padding: 0 8px;
-  }
   #panel:not(.mid) {
     background: #0d2b33c4;
   }
 }
 @media (max-height: 460px) {
-  .lv b {
-    height: 34px;
-  }
   #panel > div {
     padding-block: 10px;
   }
@@ -717,5 +647,35 @@ ol {
   }
   :where(.board, .log) li.run span:nth-child(3) {
     display: none;
+  }
+}
+
+/* The hero on the first screen, running on the spot: frames 2 to 5 of the drawing */
+.hero {
+  --size: 3px;
+  width: calc(var(--w) * var(--size));
+  height: calc(var(--h) * var(--size));
+  background-size: calc(var(--w) * var(--frames) * var(--size)) 100%;
+  image-rendering: pixelated;
+  margin-bottom: 8px;
+  animation: hero 0.45s steps(4) infinite;
+}
+@keyframes hero {
+  from {
+    background-position-x: calc(var(--w) * var(--size) * -2);
+  }
+  to {
+    background-position-x: calc(var(--w) * var(--size) * -6);
+  }
+}
+@media (max-height: 460px) {
+  .hero {
+    --size: 2px;
+    float: right;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    animation: none;
   }
 }

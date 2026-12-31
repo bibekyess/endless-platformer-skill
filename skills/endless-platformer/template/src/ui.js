@@ -4,6 +4,8 @@ import { Snd } from './sound.js';
 import { me, board, join, game, event, phase, now, cleanName, shared } from './net.js';
 import { bestRun, counts } from './runs.js';
 import { listenInput } from './input.js';
+import { RUN, SCORE } from './config.js';
+import { WORDS } from './words.js';
 
 export const $ = i => document.getElementById(i),
   calm = matchMedia('(prefers-reduced-motion:reduce)').matches,
@@ -51,14 +53,14 @@ const left = ms => {
 };
 // Shown wherever scores are listed when the browser refuses to save them, so nobody is promised a score that will vanish
 const NOT_KEPT = 'Not saved: this list is lost when you close or reload the page.';
-export const comboOf = s => Math.min(5, 1 + Math.floor(s / 10));
+export const comboOf = s => Math.min(SCORE.comboMax, 1 + Math.floor(s / SCORE.comboEvery));
 export const UI = {
   act: {},
   latest: 0,
   clean: cleanName,
   hud() {
-    $('hp').innerHTML = [0, 1, 2].map(i => flame(i < S.hp)).join('');
-    $('hp').setAttribute('aria-label', S.hp + ' of 3 flames');
+    $('hp').innerHTML = Array.from({ length: RUN.flames }, (_, i) => flame(i < S.hp)).join('');
+    $('hp').setAttribute('aria-label', `${S.hp} of ${RUN.flames} flames`);
     this.score();
   },
   score() {
@@ -71,7 +73,7 @@ export const UI = {
       $('combo').className = c > 1 ? '' : 'off';
     }
     $('spicy').hidden = S.spicy <= 0;
-    if (S.spicy > 0) $('spicy').firstChild.style.width = (S.spicy / 6) * 100 + '%';
+    if (S.spicy > 0) $('spicy').firstChild.style.width = (S.spicy / RUN.spicySecs) * 100 + '%';
   },
   mute() {
     const m = me.mute;
@@ -88,6 +90,9 @@ export const UI = {
     $('hud').hidden = $('pad').hidden = $('spicy').hidden = true;
     $('tip').textContent = '';
     $('card').className = '';
+    this.focus();
+  },
+  focus() {
     // Inside another page, a browser refuses focus until the player has touched the game
     if (self === top || navigator.userActivation?.hasBeenActive)
       ($('panel').querySelector('input:placeholder-shown') || $('panel').querySelector('.go')).focus({
@@ -151,14 +156,21 @@ export const UI = {
     if (!b) return this.menu();
     this.show(
       `<div class="best"><p class="who">${esc(b.name || me.name)}</p><p>${counts(b, event) ? 'Best run' : 'Best practice run'}</p><div class="score">${n(b.score)}</div>
-   <dl><dt>Distance</dt><dd>${b.dist} m</dd><dt>Gimbap</dt><dd>${b.gimbap}</dd><dt>Stomps</dt><dd>${b.stomps}</dd><dt>Played</dt><dd>${when(b.at)}</dd></dl><p class="what">${esc(game.title)}</p></div>
+   <dl><dt>Distance</dt><dd>${b.dist} m</dd><dt>${WORDS.item}</dt><dd>${b.gimbap}</dd><dt>Stomps</dt><dd>${b.stomps}</dd><dt>Played</dt><dd>${when(b.at)}</dd></dl><p class="what">${esc(game.title)}</p></div>
    <div class="log"><h2>My runs</h2><p>${n(me.runs.length)} ${me.runs.length === 1 ? 'run' : 'runs'}, highest score first. ${me.kept ? 'Saved in this browser only.' : NOT_KEPT}</p><ol tabindex="0" aria-label="All runs">${me.runs.map((r, i) => runRow(r, i, this.latest)).join('')}</ol><div class="row"><button class="go" data-a="play">Run again</button><button class="go alt" data-a="menu">Menu</button></div></div>`,
       'menu runs',
     );
   },
+  // The hero, running on the spot. main.js supplies the drawing: every frame side by side
+  heroHtml() {
+    const h = this.hero;
+    return h
+      ? `<div class="hero" aria-hidden="true" style="--w:${h.w};--h:${h.h};--frames:${h.frames};background-image:url(${h.src})"></div>`
+      : '';
+  },
   menu() {
     this.show(
-      `<div><h1>${esc(game.title)}</h1>${game.subtitle ? `<p class="ko">${esc(game.subtitle)}</p>` : ''}<p>${esc(game.intro)}</p>
+      `<div>${this.heroHtml()}<h1>${esc(game.title)}</h1>${game.subtitle ? `<p class="ko">${esc(game.subtitle)}</p>` : ''}<p>${esc(game.intro)}</p>
   <div id="f"><label for="nick">Nickname</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Up to 12 letters" value="${esc(me.name)}"><p id="err" role="alert"></p><button class="go">Start running</button></div>
   <p id="keys" style="margin-top:16px"><b>Arrows</b> or <b>A D</b> run, <b>Space</b> jump, <b>X</b> dash, <b>P</b> pause</p></div>${this.boardBox()}`,
       'menu',
@@ -180,7 +192,8 @@ export const UI = {
     };
     b.onclick = go;
     $('nick').onkeydown = e => {
-      if (e.key === 'Enter' && !e.isComposing) go();
+      // Safari reports the Enter that confirms a Korean, Japanese or Chinese word only by its key code, 229
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) go();
     };
   },
   pause() {
@@ -191,9 +204,16 @@ export const UI = {
   },
   over(newBest, place, logged) {
     this.show(
-      `<div><h2>${newBest ? 'New best run' : 'Run over'}</h2><p class="ko" lang="ko">${newBest ? '최고 기록!' : '수고했어요!'}</p><div class="score">${n(S.score)}</div><dl><dt>Distance</dt><dd>${S.dist} m</dd><dt>Gimbap</dt><dd>${S.gimbap}</dd><dt>Stomps</dt><dd>${S.stomps}</dd><dt>Best combo</dt><dd>×${comboOf(S.maxStreak)}</dd></dl><p id="place" role="status">${logged.kept ? `Run ${n(logged.number)}: number ${n(logged.place)} of your ${n(logged.total)} ${logged.total === 1 ? 'run' : 'runs'}.` : 'This page can’t save scores. Take a screenshot now.'}</p><div class="row"><button class="go" data-a="play">Run again</button><button class="go alt" data-a="menu">Menu</button></div></div>${this.boardBox()}`,
+      `<div><h2>${newBest ? 'New best run' : 'Run over'}</h2><p class="ko" lang="${WORDS.lang}">${newBest ? WORDS.best : WORDS.done}</p><div class="score">${n(S.score)}</div><dl><dt>Distance</dt><dd>${S.dist} m</dd><dt>${WORDS.item}</dt><dd>${S.gimbap}</dd><dt>Stomps</dt><dd>${S.stomps}</dd><dt>Best combo</dt><dd>×${comboOf(S.maxStreak)}</dd></dl><p id="place" role="status">${logged.kept ? `Run ${n(logged.number)}: number ${n(logged.place)} of your ${n(logged.total)} ${logged.total === 1 ? 'run' : 'runs'}.` : 'This page can’t save scores. Take a screenshot now.'}</p><div class="row"><button class="go" data-a="play">Run again</button><button class="go alt" data-a="menu">Menu</button></div></div>${this.boardBox()}`,
       'menu',
     );
+    // A player still pressing Space must not skip this screen
+    $('panel').inert = true;
+    document.activeElement?.blur(); // inert alone lets go of the focused button a moment too late
+    setTimeout(() => {
+      $('panel').inert = false;
+      this.focus();
+    }, 600);
     if (shared)
       place.then(r => {
         const p = $('place');
@@ -216,7 +236,7 @@ export const UI = {
   card(t) {
     const c = $('card');
     c.className = '';
-    c.innerHTML = `${t.name}<small lang="ko">${t.ko}</small>`;
+    c.innerHTML = t.name + (t.ko ? `<small lang="${WORDS.lang}">${t.ko}</small>` : '');
     void c.offsetWidth;
     c.className = 'on';
     clearTimeout(this.ct);

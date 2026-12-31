@@ -47,8 +47,9 @@ Copy this list and tick it off.
 3. **Theme.** All art is included as code in `src/art.js` and `src/scenery.js`: there are no image files to look for. Keep
    the included hero, enemies, items and places unless new ones were asked for. To make new ones, read
    `references/art-and-themes.md` and change one thing at a time, checking a screenshot after each. Change `KEY` in
-   `src/config.js`, the title, subtitle and intro in `game.json`, the wording in
-   `src/ui.js` and `src/main.js`, and the description in `index.html`.
+   `src/config.js`, the title, subtitle and intro in `game.json`, the pop-up
+   words and item name in `src/words.js`, the wording in `src/ui.js` and `src/main.js`, and the description in `index.html`.
+   For another language or culture, also change or remove `ko` in `src/themes.js`, then search `src/` for what is left.
 4. **Sections.** Read `references/road-design.md`. Edit `src/chunks.js`, and run `npm run check` after every edit.
 5. **Scores.** Read `references/scores.md`. Keep `"scores": "device"` unless a shared leaderboard was asked for and a
    server can stay on. Fill in `event` only if the user gave dates.
@@ -78,6 +79,7 @@ Copy this list and tick it off.
    appear one by one, but `| tail` hides them and the work looks frozen. The number of pages run at once is set from the
    CPUs; `PLAYTEST_WORKERS` changes it. When a section fails, trace it before changing anything. Decide whether the bot, the
    section or the game is wrong. See `references/pitfalls.md`.
+   Read the numbers too: `runs` fails only on browser errors, so check the distances and where flames were lost.
 8. **Deliver.** `dist/index.html` is the whole game and works on any static host. Publish `THIRD_PARTY_LICENSES.md` beside it:
    the build drops the library notices, and their licenses require them. Say what was tested and what was not
    (sound, real phones) and whether scores are kept where the game is published. Read `references/publishing.md` before
@@ -95,6 +97,7 @@ Copy this list and tick it off.
 | `src/chunks.js` | Road sections |
 | `src/ui.js`, `src/style.css` | Menus, HUD, size and place of the touch buttons |
 | `src/input.js` | Keyboard and touch input |
+| `src/words.js` | Pop-up words, their language, name of the collectible |
 | `src/runs.js`, `src/net.js` | Saved runs in localStorage, nickname |
 | `server/server.mjs` | Optional shared leaderboard |
 | `src/limits.js` | Nickname rules; what the server accepts as a possible score |

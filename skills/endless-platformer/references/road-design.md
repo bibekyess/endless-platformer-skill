@@ -40,6 +40,11 @@ If a theme renames these things, the field names can stay. Players never see the
 `npm run check` searches real jumps using the numbers in `config.js` and fails if a section can't be crossed. It ignores
 enemies, so also run `npm run test:play -- sections <id>`.
 
+`npm run test:play -- sections <id>` sends a bot across the section twice. The bot can't die, so `ok` means only that the
+section can be crossed and nothing broke. Read the flames it lost as well: 0 to 2 is normal, and `HARD` means more. The bot
+is clumsier than a person, so play a `HARD` section yourself before changing it. In the sample game `burr-row` is often
+marked.
+
 ## Difficulty
 
 - Keep movement constant. If running speed rises, every jump changes and the check no longer proves anything.

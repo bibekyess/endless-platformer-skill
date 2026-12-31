@@ -55,14 +55,21 @@ export function listenInput({ playing, pause }) {
     const k = KEYS[e.code];
     if (k) press(k, 0);
   });
-  addEventListener('blur', () => {
+  const leave = () => {
     letGo();
     if (playing()) pause();
+  };
+  addEventListener('blur', leave);
+  // Some phones hide the page without a blur event
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) leave();
   });
 
   for (const button of document.querySelectorAll('#pad button'))
     button.addEventListener('pointerdown', e => {
       e.preventDefault();
+      // The first finger down means no other can be: drop any whose release was never reported
+      if (e.isPrimary) for (const id of [...fingers.keys()]) fingerUp(id);
       fingerDown(e.pointerId, button);
     });
   // A thumb that slides from one button to another presses the new one, for example from Dash to Jump

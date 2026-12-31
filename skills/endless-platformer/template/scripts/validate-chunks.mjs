@@ -12,7 +12,7 @@ function check(c){const e=[],ids=CHUNKS.filter(q=>q.id===c.id).length;if(ids>1)e
  const fly=(x,y,vx,vy,hold,ease,dash)=>{let t=0,cut=vy<F.jump||hold>=9,ds=dash?F.dashTime:0;for(;t<4;t+=DT){if(!cut&&t>=hold&&vy<0){vy*=F.cut;cut=true}let dx=vx*(vy>0?ease:1)*DT;if(dash&&vy>=0&&ds>0){ds-=DT;dx=F.dash*DT;vy=0}else vy=Math.min(F.maxFall,vy+(vy>0?F.fall:F.rise)*DT);if(!box(x+dx,y))x+=dx;let ny=y+vy*DT;if(box(x,ny)){if(vy>0)return bad(x,y)?null:[x,Math.floor(ny/T+1e-6)*T];vy=0}else y=ny;if(y>15*T+24||bad(x,y))return null}return null};
  const seen=new Set(),stack=[[24,FLOOR*T]];let far=0;while(stack.length){let[x,y]=stack.pop();for(let n=0;n<c.w*T;n++){far=Math.max(far,x);if(x>c.w*T)return[];const k=Math.round(x/3)+','+y;if(seen.has(k))break;seen.add(k);
    if((c.drums||[]).some(d=>Math.abs(x-(d*T+8))<11&&y===top(d)*T)){for(const s of[1,.7,.45,.2]){const r=fly(x,y,F.speed,F.spring,9,s);if(r)stack.push(r)}break}
-   if(n%2===0)for(const h of[.07,.15,.25,9])for(const s of[1,.6])for(const d of s===1&&h===9?[0,1]:[0]){const r=fly(x,y,F.speed,F.jump,h,s,d);if(r)stack.push(r)}
+   if(n%2===0)for(const h of[F.minJump,.15,.25,9])for(const s of[1,.6])for(const d of s===1&&h===9?[0,1]:[0]){const r=fly(x,y,F.speed,F.jump,h,s,d);if(r)stack.push(r)}
    const nx=x+F.speed*DT;if(bad(nx,y)||box(nx,y))break;x=nx;if(!box(x,y+1)){const r=fly(x,y,F.speed,0,9,1);if(r)stack.push(r);break}}}
  return[`can't be crossed: gets stuck near column ${Math.floor(far/T)}`]}
 let bad=0;for(const c of CHUNKS){const e=check(c);if(e.length){bad++;console.error('FAIL',c.id,'-',e.join('; '))}}

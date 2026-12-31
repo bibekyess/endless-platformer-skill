@@ -10,7 +10,13 @@ import { CHUNKS } from '../src/chunks.js';
 import { F, T } from '../src/config.js';
 import { launch, devices, pool, workers } from './browser.mjs';
 const mode = process.argv[2] || 'sections',
-  vite = await createServer({ server: { port: 0, host: '127.0.0.1', hmr: false }, logLevel: 'error' });
+  ids = process.argv.slice(3),
+  unknown = ids.filter(id => !CHUNKS.slice(1).some(c => c.id === id));
+if (!['sections', 'runs', 'ends', 'touch'].includes(mode) || unknown.length) {
+  console.error('Unknown test or section:', unknown.join(', ') || mode);
+  process.exit(2);
+}
+const vite = await createServer({ server: { port: 0, host: '127.0.0.1', hmr: false }, logLevel: 'error' });
 await vite.listen();
 const url = `http://127.0.0.1:${vite.httpServer.address().port}/`;
 mkdirSync('playtest-out', { recursive: true });
@@ -87,15 +93,20 @@ async function play(query, ms, opt = {}) {
     themes = new Set(),
     objs = 0;
   while (Date.now() - t0 < ms) {
-    if (opt.immortal)
-      await page.evaluate(() => {
-        if (GAME.S.hp < 3) GAME.S.hp = 3;
-      });
+    // Heal the bot, and count what it lost since the last look
+    const healed =
+      opt.immortal &&
+      (await page.evaluate(() => {
+        const n = 3 - GAME.S.hp;
+        GAME.S.hp = 3;
+        return Math.max(0, n);
+      }));
     s = await page.evaluate(look);
     max = Math.max(max, s.x);
     objs = Math.max(objs, s.objs);
     if (s.st !== 'play') break;
-    if (s.hp < hp) lost[s.here] = (lost[s.here] || 0) + 1;
+    const hits = opt.immortal ? healed : Math.max(0, hp - s.hp);
+    if (hits) lost[s.here] = (lost[s.here] || 0) + hits;
     hp = s.hp;
     if (opt.shots && !themes.has(s.theme)) {
       themes.add(s.theme);
@@ -215,18 +226,40 @@ async function touch() {
   check(Math.min(...again) > 1, `Jump works after a lost release and a pause (${again.map(show).join(', ')} tiles)`);
   check(Math.abs((await page.evaluate('GAME.scene.p.x')) - from) < T, 'the hero does not keep walking after a pause');
 
-  await page.screenshot({ path: 'playtest-out/touch.png' });
-  await page.setViewportSize({ width: 360, height: 640 });
-  await wait(200);
-  const pads = await page
-    .locator('#pad button')
-    .evaluateAll(all =>
-      all.map(b => b.getBoundingClientRect()).map(r => ({ l: r.left, r: r.right, w: r.width, h: r.height })),
-    );
-  check(
-    pads.every((p, i) => Math.abs(p.w - p.h) < 1 && p.w >= 48 && p.l >= 0 && p.r <= 360 && (!i || p.l > pads[i - 1].r)),
-    `controls fit a 360 px phone (${pads.map(p => p.w.toFixed(0)).join(', ')} px)`,
+  // A release that is lost without any pause: the next touch must clear it
+  await page.evaluate(() =>
+    document
+      .querySelector('#pad [data-k=right]')
+      .dispatchEvent(new PointerEvent('pointerdown', { pointerId: 79, bubbles: true, cancelable: true })),
   );
+  await tap(0)();
+  await wait(100);
+  check((await page.evaluate('GAME.I.right')) === 0, 'the next touch frees a stuck button');
+
+  // Some phones hide the page without a blur event
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    delete document.hidden;
+  });
+  check((await page.evaluate('GAME.S.state')) === 'pause', 'hiding the page pauses the game');
+  await page.tap('[data-a=resume]');
+  await wait(300);
+
+  await page.screenshot({ path: 'playtest-out/touch.png' });
+  for (const width of [360, 320]) {
+    await page.setViewportSize({ width, height: 640 });
+    await wait(200);
+    const pads = await page
+      .locator('#pad button')
+      .evaluateAll(all =>
+        all.map(b => b.getBoundingClientRect()).map(r => ({ l: r.left, r: r.right, w: r.width, h: r.height })),
+      );
+    const fits = pads.every(
+      (p, i) => Math.abs(p.w - p.h) < 1 && p.w >= 48 && p.l >= 0 && p.r <= width && (!i || p.l - pads[i - 1].r >= 8),
+    );
+    check(fits, `controls fit a ${width} px phone (${pads.map(p => p.w.toFixed(0)).join(', ')} px)`);
+  }
   await page.setViewportSize({ width: 750, height: 342 });
   await wait(400);
   await page.screenshot({ path: 'playtest-out/touch-sideways.png' });
@@ -235,8 +268,7 @@ async function touch() {
 }
 
 if (mode === 'sections') {
-  const want = process.argv.slice(3),
-    list = CHUNKS.slice(1).filter(c => !want.length || want.includes(c.id)),
+  const list = CHUNKS.slice(1).filter(c => !ids.length || ids.includes(c.id)),
     retry = [];
   const section = async (c, last) => {
     const goal = 22 + c.w * 2 + 4,
@@ -245,8 +277,11 @@ if (mode === 'sections') {
     await r.page.close();
     if (!ok && !last) return retry.push(c);
     if (!ok) failed++;
-    const why = ok ? '' : `reached ${r.max.toFixed(0)} of ${goal} ${r.errs.join(' | ')}`;
-    console.log(ok ? 'ok  ' : 'FAIL', c.id.padEnd(16), `${r.secs.toFixed(1)}s`, why);
+    const flames = Object.values(r.lost).reduce((a, b) => a + b, 0),
+      why = ok
+        ? flames && `${flames} flames lost in 2 crossings${flames > 2 ? ': HARD, play it yourself' : ''}`
+        : `reached ${r.max.toFixed(0)} of ${goal} ${r.errs.join(' | ')}`;
+    console.log(ok ? 'ok  ' : 'FAIL', c.id.padEnd(16), `${r.secs.toFixed(1)}s`, why || '');
   };
   console.log(`${list.length} sections, ${workers} at a time`);
   await pool(list, c => section(c, workers === 1));

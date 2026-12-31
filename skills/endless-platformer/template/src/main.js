@@ -7,6 +7,7 @@ import { Scenery } from './scenery.js';
 import { Snd } from './sound.js';
 import { $, S, UI, calm, touch, listen, comboOf } from './ui.js';
 import { I, letGo } from './input.js';
+import { WORDS } from './words.js';
 import { me, startRun, submit, logRun, retry, today } from './net.js';
 let scene,
   game,
@@ -303,7 +304,7 @@ class Road extends Phaser.Scene {
       Snd.fx('fly', S.gimbap++);
       this.streak();
       this.gain(SCORE.gimbap);
-      if (S.gimbap % 10 === 0) this.pop('냠!', f.x, f.y - 10);
+      if (S.gimbap % 10 === 0) this.pop(WORDS.yum, f.x, f.y - 10);
       this.puff.explode(3, f.x, f.y);
       f.destroy();
     });
@@ -311,7 +312,7 @@ class Road extends Phaser.Scene {
       if (g.kind === 'flask') {
         S.spicy = RUN.spicySecs;
         Snd.fx('spicy');
-        this.pop('매워!', g.x, g.y - 14);
+        this.pop(WORDS.power, g.x, g.y - 14);
         this.fire.explode(18, g.x, g.y);
         UI.say('Spicy! Double points and nothing can hurt you');
       } else {
@@ -319,7 +320,7 @@ class Road extends Phaser.Scene {
         this.gain(SCORE.pouch);
         if (S.hp < RUN.flames) S.hp++;
         Snd.fx('pane');
-        this.pop('복!', g.x, g.y - 14);
+        this.pop(WORDS.lucky, g.x, g.y - 14);
         this.spark.explode(20, g.x - this.cameras.main.scrollX, g.y - this.cameras.main.scrollY);
         UI.say('A lucky pouch! One flame back and bonus points');
         UI.hud();
@@ -337,7 +338,7 @@ class Road extends Phaser.Scene {
       this.canDash = true;
       this.squish(0.7, 1.35);
       Snd.fx('spring');
-      this.pop('덩!', s.x, s.y - 16);
+      this.pop(WORDS.spring, s.x, s.y - 16);
       s.setFrame(1);
       this.time.delayedCall(160, () => s.scene && s.setFrame(0));
     });
@@ -376,6 +377,14 @@ class Road extends Phaser.Scene {
     this.events.once('shutdown', () => this.events.off('postupdate', sync));
     if (!this.game.ready) {
       this.game.ready = true;
+      const hero = this.textures.get('fox'),
+        frame = hero.get(0);
+      UI.hero = {
+        src: hero.getSourceImage().toDataURL(),
+        w: frame.width,
+        h: frame.height,
+        frames: hero.frameTotal - 1,
+      };
       UI.menu();
       retry().then(() => UI.fillBoard());
     }
@@ -549,7 +558,7 @@ class Road extends Phaser.Scene {
     S.streak++;
     S.maxStreak = Math.max(S.maxStreak, S.streak);
     const c = comboOf(S.streak);
-    if (c > comboOf(S.streak - 1)) this.pop('얼쑤! ×' + c, this.p.x, this.p.y - 24);
+    if (c > comboOf(S.streak - 1)) this.pop(`${WORDS.combo} ×${c}`, this.p.x, this.p.y - 24);
   }
   gain(n) {
     this.bonus += n * comboOf(S.streak) * (S.spicy > 0 ? 2 : 1);
@@ -566,7 +575,7 @@ class Road extends Phaser.Scene {
     Snd.fx('over');
     this.p.setVelocity(0, -240);
     this.p.body.checkCollision.none = true;
-    this.pop('아이고!', this.p.x, this.p.y - 20);
+    this.pop(WORDS.ouch, this.p.x, this.p.y - 20);
     const best = S.score > me.best,
       k = runNo,
       p = result(),
@@ -583,7 +592,7 @@ class Road extends Phaser.Scene {
     const v = this.cameras.main.worldView,
       q = document.createElement('b');
     q.className = 'pop';
-    q.lang = 'ko';
+    q.lang = WORDS.lang;
     q.textContent = t;
     const c = this.game.canvas.getBoundingClientRect(),
       o = $('stage').getBoundingClientRect();
@@ -608,7 +617,7 @@ class Road extends Phaser.Scene {
         q.destroy();
       });
     Snd.fx('rock');
-    this.pop('와르르!', x, this.p.y - 24);
+    this.pop(WORDS.smash, x, this.p.y - 24);
     if (!calm) this.cameras.main.shake(130, 0.006);
   }
   squash(f) {
@@ -618,7 +627,7 @@ class Road extends Phaser.Scene {
     this.streak();
     this.gain(SCORE.stomp);
     Snd.fx('stomp');
-    this.pop(f.kind === 's' ? '쨍그랑!' : '펑!', f.x, f.y - 14);
+    this.pop(f.kind === 's' ? WORDS.stomp : WORDS.stompAir, f.x, f.y - 14);
     this.puff.explode(8, f.x, f.y);
     f.stop();
     if (f.kind === 's') f.setFrame(2);

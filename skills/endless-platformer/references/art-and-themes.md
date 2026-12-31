@@ -10,7 +10,7 @@ argument to leave it out.
 
 - Shapes read first, details second. Look at each sprite at game size.
 - Use three tones for each material: base, shadow, light edge. Light comes from the upper left.
-- The hero needs 9 frames: 0-1 idle, 2-5 run, 6 rising, 7 falling, 8 dash. It faces right, with its feet on the bottom row.
+- The hero needs 9 frames: 0-1 idle, 2-5 run (also shown on the first screen), 6 rising, 7 falling, 8 dash. It faces right, with its feet on the bottom row.
 - Keep the texture keys (`fox`, `snuffer`, `moth`, `fly`, `spring`, `flask`, `pouch`, `cloud`, `rock`, `bramble`, `mist`)
   or rename them everywhere.
 - If the hero's size changes, change its body `setSize` and `setOffset` in `main.js`, and `BW`, `BH` in
@@ -24,7 +24,7 @@ argument to leave it out.
 - Few colours, all warm or all cool in the shadows, with a dark tinted outline instead of black.
 - Movement does most of the work: a blink, a bouncing tail or ears, a squash on landing, a small puff of dust.
 - Enemies are funny or grumpy, not frightening. They should look different from the hero in shape, not only in colour.
-- Show the hero on the first screen, with one sentence about who they are and why they run.
+- The first screen shows the hero running. Use the intro in `game.json` to say who they are and why they run.
 
 ## Adding a place
 
@@ -48,6 +48,7 @@ Do not turn respected or sacred things into enemies.
 
 ## Words and sound
 
-Short pop-up words in the local language (냠!, 얼쑤!, 아이고!) add a lot of character for little work.
+Short pop-up words in the local language (냠!, 얼쑤!, 아이고!) add a lot of character for little work. They are all in
+`src/words.js`.
 `sound.js` plays an original tune from note numbers. Write a new melody for a new theme; do not enter a known song.
 `key` in a theme shifts the pitch from place to place.
