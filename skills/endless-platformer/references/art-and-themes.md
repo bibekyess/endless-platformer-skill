@@ -11,10 +11,25 @@ argument to leave it out.
 - Shapes read first, details second. Look at each sprite at game size.
 - Use three tones for each material: base, shadow, light edge. Light comes from the upper left.
 - The hero needs 9 frames: 0-1 idle, 2-5 run (also shown on the first screen), 6 rising, 7 falling, 8 dash. It faces right, with its feet on the bottom row.
-- Keep the texture keys (`fox`, `snuffer`, `moth`, `fly`, `spring`, `flask`, `pouch`, `cloud`, `rock`, `bramble`, `mist`)
+- Keep the texture keys (`hero`, `walker`, `flyer`, `item`, `spring`, `power`, `bonus`, `cloud`, `rock`, `spikes`, `mist`)
   or rename them everywhere.
 - If the hero's size changes, change its body `setSize` and `setOffset` in `main.js`, and `BW`, `BH` in
   `scripts/validate-chunks.mjs`.
+
+## Ideas
+
+Offer three that differ in world, mood and colour. These show the range; make up your own.
+
+| Hero | Places | Collects | Runs from |
+| --- | --- | --- | --- |
+| A cat in a space suit | Moon base, crystal caves, ringed planet, comet | Glowing fish | A black hole |
+| A baby octopus | Coral reef, kelp forest, shipwreck, deep sea | Pearls | A cloud of ink |
+| A little camel courier | Night market, dunes, oasis, old city | Letters | A sandstorm |
+| A penguin baker | Harbour, ice caves, northern lights, village | Buns | An avalanche |
+| A robot gardener | Greenhouse, rooftops, factory, meadow | Seeds | A dust storm |
+| A tiger cub in traditional clothes | Mountain path, market town, palace, coast | Rice cakes | Dark fog |
+
+A user's own town, pet, hobby or team makes a better game than any of these: ask about it if they are unsure.
 
 ## Making it cute
 
@@ -48,7 +63,7 @@ Do not turn respected or sacred things into enemies.
 
 ## Words and sound
 
-Short pop-up words in the local language (냠!, 얼쑤!, 아이고!) add a lot of character for little work. They are all in
-`src/words.js`.
+Short pop-up words (Boing!, Bonk!, Oh no!) add a lot of character for little work. Use the player's language. They are all
+in `src/words.js`.
 `sound.js` plays an original tune from note numbers. Write a new melody for a new theme; do not enter a known song.
 `key` in a theme shifts the pitch from place to place.

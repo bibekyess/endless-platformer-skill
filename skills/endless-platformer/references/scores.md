@@ -21,7 +21,7 @@ a variable, React state or memory: those are lost on refresh.
 Saved under `<KEY>:runs`, `<KEY>:name` and so on. One run looks like this:
 
 ```json
-{ "score": 12850, "dist": 214, "gimbap": 31, "stomps": 4, "pouches": 1, "ms": 32500, "name": "민지", "at": 1907280000000, "number": 7 }
+{ "score": 12850, "dist": 214, "items": 31, "stomps": 4, "bonuses": 1, "ms": 32500, "name": "Sam", "at": 1907280000000, "number": 7 }
 ```
 
 ## Rules

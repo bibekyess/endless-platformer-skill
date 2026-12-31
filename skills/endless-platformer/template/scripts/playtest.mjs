@@ -54,7 +54,7 @@ const look = () => {
     wall,
     rock: near(g.rocks, 40, 200),
     foe: near(g.foes, 50, 34),
-    burr: near(g.thorn, 32, 30),
+    spike: near(g.spikes, 32, 30),
     hp: S.hp,
     score: S.score,
     dist: S.dist,
@@ -115,7 +115,7 @@ async function play(query, ms, opt = {}) {
     }
     if (opt.until && max > opt.until) break;
     await set('r', !s.brake);
-    const j = s.floor && (s.edge || s.wall || s.foe || s.burr) && !s.rock;
+    const j = s.floor && (s.edge || s.wall || s.foe || s.spike) && !s.rock;
     if (j && !held.j) await set('j', true);
     else if (held.j && s.vy >= 0) await set('j', false);
     if (s.rock) await page.keyboard.press('KeyX', { delay: 25 });

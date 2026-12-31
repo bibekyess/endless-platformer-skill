@@ -12,7 +12,7 @@ body {
   background: #0d2b33;
   color: #fdeed3;
   font:
-    500 16px/1.45 'Gothic A1',
+    500 16px/1.45 'Nunito',
     system-ui,
     sans-serif;
   overflow: hidden;
@@ -53,7 +53,7 @@ button:focus-visible {
   align-items: center;
   padding: 10px 12px;
   font:
-    400 20px/1 Jua,
+    400 20px/1 Fredoka,
     sans-serif;
   font-variant-numeric: tabular-nums;
 }
@@ -123,7 +123,7 @@ button:focus-visible {
   pointer-events: none;
   opacity: 0;
   font:
-    400 clamp(30px, 6vw, 60px) / 1.1 Jua,
+    400 clamp(30px, 6vw, 60px) / 1.1 Fredoka,
     sans-serif;
   text-shadow:
     0 3px 0 #3b1f26,
@@ -155,7 +155,7 @@ button:focus-visible {
   position: absolute;
   translate: -50% -50%;
   font:
-    400 clamp(18px, 3vw, 30px) Jua,
+    400 clamp(18px, 3vw, 30px) Fredoka,
     sans-serif;
   color: #fff7d8;
   text-shadow:
@@ -198,14 +198,14 @@ button:focus-visible {
 h1,
 h2 {
   font:
-    400 clamp(32px, 5.4vw, 52px) / 1.05 Jua,
+    400 clamp(32px, 5.4vw, 52px) / 1.05 Fredoka,
     sans-serif;
   margin: 0 0 6px;
   text-wrap: balance;
 }
-.ko {
+.sub {
   font:
-    400 20px/1.2 Jua,
+    400 20px/1.2 Fredoka,
     sans-serif;
   color: #ffd978;
   margin: 0 0 12px;
@@ -222,7 +222,7 @@ h2 {
   background: #f2744e;
   color: #2a1015;
   font:
-    400 21px/1 Jua,
+    400 21px/1 Fredoka,
     sans-serif;
   min-height: 48px;
   padding: 0 24px;
@@ -269,7 +269,7 @@ dd {
   background: #0d2b33b8;
   border: 2px solid #fdeed366;
   font:
-    400 18px Jua,
+    400 18px Fredoka,
     sans-serif;
   touch-action: none;
   display: grid;
@@ -414,7 +414,7 @@ dd {
 }
 #hud .num small {
   font:
-    700 14px 'Gothic A1',
+    700 14px 'Nunito',
     sans-serif;
   margin-left: 6px;
 }
@@ -424,7 +424,7 @@ dd {
 #combo.off {
   display: none;
 }
-#spicy {
+#power {
   position: absolute;
   left: 12px;
   top: 62px;
@@ -434,12 +434,12 @@ dd {
   background: #0d2b33d9;
   overflow: hidden;
 }
-#spicy i {
+#power i {
   display: block;
   height: 100%;
   background: #f2744e;
 }
-#spicy[hidden] {
+#power[hidden] {
   display: none;
 }
 #panel.menu > div {
@@ -465,7 +465,7 @@ label {
 }
 input {
   font:
-    500 18px/1 'Gothic A1',
+    500 18px/1 'Nunito',
     system-ui,
     sans-serif;
   color: #2a1015;
@@ -496,7 +496,7 @@ input:focus-visible {
 }
 .board h3 {
   font:
-    400 24px/1.1 Jua,
+    400 24px/1.1 Fredoka,
     sans-serif;
   margin: 0 0 4px;
 }
@@ -541,7 +541,7 @@ ol {
 }
 .score {
   font:
-    400 56px/1 Jua,
+    400 56px/1 Fredoka,
     sans-serif;
   color: #ffd978;
 }
@@ -602,14 +602,14 @@ ol {
 }
 .best .who {
   font:
-    400 34px/1.1 Jua,
+    400 34px/1.1 Fredoka,
     sans-serif;
   margin: 0 0 4px !important;
   overflow-wrap: anywhere;
 }
 .best .what {
   font:
-    400 18px/1 Jua,
+    400 18px/1 Fredoka,
     sans-serif;
   margin: 0 !important;
   color: #ffd978;

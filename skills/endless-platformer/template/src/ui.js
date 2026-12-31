@@ -15,12 +15,12 @@ export const S = {
   hp: 3,
   score: 0,
   dist: 0,
-  gimbap: 0,
+  items: 0,
   stomps: 0,
-  pouches: 0,
+  bonuses: 0,
   streak: 0,
   time: 0,
-  spicy: 0,
+  power: 0,
   run: null,
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
@@ -66,14 +66,14 @@ export const UI = {
   score() {
     const t = n(S.score) + `<small>${S.dist} m</small>`;
     if (t !== this.t) $('score').innerHTML = this.t = t;
-    const c = comboOf(S.streak) * (S.spicy > 0 ? 2 : 1);
+    const c = comboOf(S.streak) * (S.power > 0 ? 2 : 1);
     if (c !== this.c) {
       this.c = c;
       $('combo').textContent = '×' + c;
       $('combo').className = c > 1 ? '' : 'off';
     }
-    $('spicy').hidden = S.spicy <= 0;
-    if (S.spicy > 0) $('spicy').firstChild.style.width = (S.spicy / RUN.spicySecs) * 100 + '%';
+    $('power').hidden = S.power <= 0;
+    if (S.power > 0) $('power').firstChild.style.width = (S.power / RUN.powerSecs) * 100 + '%';
   },
   mute() {
     const m = me.mute;
@@ -87,7 +87,7 @@ export const UI = {
     $('panel').innerHTML = '<div>' + html + '</div>';
     $('panel').hidden = false;
     $('panel').scrollTop = 0;
-    $('hud').hidden = $('pad').hidden = $('spicy').hidden = true;
+    $('hud').hidden = $('pad').hidden = $('power').hidden = true;
     $('tip').textContent = '';
     $('card').className = '';
     this.focus();
@@ -156,7 +156,7 @@ export const UI = {
     if (!b) return this.menu();
     this.show(
       `<div class="best"><p class="who">${esc(b.name || me.name)}</p><p>${counts(b, event) ? 'Best run' : 'Best practice run'}</p><div class="score">${n(b.score)}</div>
-   <dl><dt>Distance</dt><dd>${b.dist} m</dd><dt>${WORDS.item}</dt><dd>${b.gimbap}</dd><dt>Stomps</dt><dd>${b.stomps}</dd><dt>Played</dt><dd>${when(b.at)}</dd></dl><p class="what">${esc(game.title)}</p></div>
+   <dl><dt>Distance</dt><dd>${b.dist} m</dd><dt>${WORDS.item}</dt><dd>${b.items}</dd><dt>Stomps</dt><dd>${b.stomps}</dd><dt>Played</dt><dd>${when(b.at)}</dd></dl><p class="what">${esc(game.title)}</p></div>
    <div class="log"><h2>My runs</h2><p>${n(me.runs.length)} ${me.runs.length === 1 ? 'run' : 'runs'}, highest score first. ${me.kept ? 'Saved in this browser only.' : NOT_KEPT}</p><ol tabindex="0" aria-label="All runs">${me.runs.map((r, i) => runRow(r, i, this.latest)).join('')}</ol><div class="row"><button class="go" data-a="play">Run again</button><button class="go alt" data-a="menu">Menu</button></div></div>`,
       'menu runs',
     );
@@ -170,7 +170,7 @@ export const UI = {
   },
   menu() {
     this.show(
-      `<div>${this.heroHtml()}<h1>${esc(game.title)}</h1>${game.subtitle ? `<p class="ko">${esc(game.subtitle)}</p>` : ''}<p>${esc(game.intro)}</p>
+      `<div>${this.heroHtml()}<h1>${esc(game.title)}</h1>${game.subtitle ? `<p class="sub">${esc(game.subtitle)}</p>` : ''}<p>${esc(game.intro)}</p>
   <div id="f"><label for="nick">Nickname</label><input id="nick" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Up to 12 letters" value="${esc(me.name)}"><p id="err" role="alert"></p><button class="go">Start running</button></div>
   <p id="keys" style="margin-top:16px"><b>Arrows</b> or <b>A D</b> run, <b>Space</b> jump, <b>X</b> dash, <b>P</b> pause</p></div>${this.boardBox()}`,
       'menu',
@@ -204,7 +204,7 @@ export const UI = {
   },
   over(newBest, place, logged) {
     this.show(
-      `<div><h2>${newBest ? 'New best run' : 'Run over'}</h2><p class="ko" lang="${WORDS.lang}">${newBest ? WORDS.best : WORDS.done}</p><div class="score">${n(S.score)}</div><dl><dt>Distance</dt><dd>${S.dist} m</dd><dt>${WORDS.item}</dt><dd>${S.gimbap}</dd><dt>Stomps</dt><dd>${S.stomps}</dd><dt>Best combo</dt><dd>×${comboOf(S.maxStreak)}</dd></dl><p id="place" role="status">${logged.kept ? `Run ${n(logged.number)}: number ${n(logged.place)} of your ${n(logged.total)} ${logged.total === 1 ? 'run' : 'runs'}.` : 'This page can’t save scores. Take a screenshot now.'}</p><div class="row"><button class="go" data-a="play">Run again</button><button class="go alt" data-a="menu">Menu</button></div></div>${this.boardBox()}`,
+      `<div><h2>${newBest ? 'New best run' : 'Run over'}</h2><p class="sub" lang="${WORDS.lang}">${newBest ? WORDS.best : WORDS.done}</p><div class="score">${n(S.score)}</div><dl><dt>Distance</dt><dd>${S.dist} m</dd><dt>${WORDS.item}</dt><dd>${S.items}</dd><dt>Stomps</dt><dd>${S.stomps}</dd><dt>Best combo</dt><dd>×${comboOf(S.maxStreak)}</dd></dl><p id="place" role="status">${logged.kept ? `Run ${n(logged.number)}: number ${n(logged.place)} of your ${n(logged.total)} ${logged.total === 1 ? 'run' : 'runs'}.` : 'This page can’t save scores. Take a screenshot now.'}</p><div class="row"><button class="go" data-a="play">Run again</button><button class="go alt" data-a="menu">Menu</button></div></div>${this.boardBox()}`,
       'menu',
     );
     // A player still pressing Space must not skip this screen
@@ -236,7 +236,7 @@ export const UI = {
   card(t) {
     const c = $('card');
     c.className = '';
-    c.innerHTML = t.name + (t.ko ? `<small lang="${WORDS.lang}">${t.ko}</small>` : '');
+    c.innerHTML = t.name + (t.sub ? `<small lang="${WORDS.lang}">${t.sub}</small>` : '');
     void c.offsetWidth;
     c.className = 'on';
     clearTimeout(this.ct);

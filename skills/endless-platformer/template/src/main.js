@@ -31,9 +31,9 @@ const size = () => {
 const result = () => ({
   score: S.score,
   dist: S.dist,
-  gimbap: S.gimbap,
+  items: S.items,
   stomps: S.stomps,
-  pouches: S.pouches,
+  bonuses: S.bonuses,
   ms: Math.round(S.time * 1000),
 });
 const keep = () => {
@@ -92,13 +92,13 @@ class Road extends Phaser.Scene {
       hp: RUN.flames,
       score: 0,
       dist: 0,
-      gimbap: 0,
+      items: 0,
       stomps: 0,
-      pouches: 0,
+      bonuses: 0,
       streak: 0,
       maxStreak: 0,
       time: 0,
-      spicy: 0,
+      power: 0,
     });
     Object.assign(this, {
       t: 0,
@@ -169,14 +169,14 @@ class Road extends Phaser.Scene {
             ease: 'Sine.inOut',
           });
         else {
-          if (!this.anims.exists('crane'))
+          if (!this.anims.exists('bird'))
             this.anims.create({
-              key: 'crane',
-              frames: [0, 1].map(f => ({ key: 'crane', frame: f })),
+              key: 'bird',
+              frames: [0, 1].map(f => ({ key: 'bird', frame: f })),
               frameRate: 3,
               repeat: -1,
             });
-          a.play({ key: 'crane', startFrame: k % 2 });
+          a.play({ key: 'bird', startFrame: k % 2 });
           this.tweens.add({ targets: a, x: '+=620', duration: 52000, repeat: -1, delay: k * 300 });
         }
         return a;
@@ -203,20 +203,20 @@ class Road extends Phaser.Scene {
     if (!this.anims.exists('run')) {
       const A = (key, t, fr, rate) =>
         this.anims.create({ key, frames: fr.map(f => ({ key: t, frame: f })), frameRate: rate, repeat: -1 });
-      A('idle', 'fox', [0, 0, 0, 0, 0, 0, 0, 1], 5);
-      A('run', 'fox', [2, 3, 4, 5], 14);
-      A('snuff', 'snuffer', [0, 1], 6);
-      A('flap', 'moth', [0, 1], 9);
+      A('idle', 'hero', [0, 0, 0, 0, 0, 0, 0, 1], 5);
+      A('run', 'hero', [2, 3, 4, 5], 14);
+      A('walk', 'walker', [0, 1], 6);
+      A('flap', 'flyer', [0, 1], 9);
     }
     const P = this.physics,
       stat = () => P.add.staticGroup();
-    ['flies', 'thorn', 'springs', 'rocks', 'clouds', 'gifts'].forEach(k => (this[k] = stat()));
+    ['stars', 'spikes', 'springs', 'rocks', 'clouds', 'bonusBoxes'].forEach(k => (this[k] = stat()));
     this.foes = P.add.group();
     this.halo = this.add.image(0, 0, 'glow').setBlendMode('ADD').setDepth(-2).setAlpha(0);
-    const p = (this.p = P.add.sprite(4 * T, FLOOR * T - 14, 'fox').setVisible(false));
+    const p = (this.p = P.add.sprite(4 * T, FLOOR * T - 14, 'hero').setVisible(false));
     p.body.setSize(12, 20).setOffset(11, 7).setMaxVelocityY(600);
     this.v = this.add
-      .sprite(p.x, p.y + 13, 'fox')
+      .sprite(p.x, p.y + 13, 'hero')
       .setOrigin(0.5, 27 / 28)
       .setDepth(5);
     this.fog = this.add
@@ -270,7 +270,7 @@ class Road extends Phaser.Scene {
     ).setScrollFactor(0);
     P.add.collider(this.foes, this.rocks);
     P.add.collider(p, this.rocks, null, (a, r) => {
-      if (this.dashT > 0 || S.spicy > 0) {
+      if (this.dashT > 0 || S.power > 0) {
         this.smash(r);
         return false;
       }
@@ -300,34 +300,34 @@ class Road extends Phaser.Scene {
       P.add.overlap(p, o, (a, b) => {
         if (S.state === 'play' && !this.over) f(b);
       });
-    O(this.flies, f => {
-      Snd.fx('fly', S.gimbap++);
+    O(this.stars, f => {
+      Snd.fx('item', S.items++);
       this.streak();
-      this.gain(SCORE.gimbap);
-      if (S.gimbap % 10 === 0) this.pop(WORDS.yum, f.x, f.y - 10);
+      this.gain(SCORE.items);
+      if (S.items % 10 === 0) this.pop(WORDS.tenth, f.x, f.y - 10);
       this.puff.explode(3, f.x, f.y);
       f.destroy();
     });
-    O(this.gifts, g => {
-      if (g.kind === 'flask') {
-        S.spicy = RUN.spicySecs;
-        Snd.fx('spicy');
+    O(this.bonusBoxes, g => {
+      if (g.kind === 'power') {
+        S.power = RUN.powerSecs;
+        Snd.fx('power');
         this.pop(WORDS.power, g.x, g.y - 14);
         this.fire.explode(18, g.x, g.y);
-        UI.say('Spicy! Double points and nothing can hurt you');
+        UI.say(WORDS.powerTip);
       } else {
-        S.pouches++;
-        this.gain(SCORE.pouch);
+        S.bonuses++;
+        this.gain(SCORE.bonus);
         if (S.hp < RUN.flames) S.hp++;
         Snd.fx('pane');
-        this.pop(WORDS.lucky, g.x, g.y - 14);
+        this.pop(WORDS.bonus, g.x, g.y - 14);
         this.spark.explode(20, g.x - this.cameras.main.scrollX, g.y - this.cameras.main.scrollY);
-        UI.say('A lucky pouch! One flame back and bonus points');
+        UI.say(WORDS.bonusTip);
         UI.hud();
       }
       g.destroy();
     });
-    O(this.thorn, () => this.hurt());
+    O(this.spikes, () => this.hurt());
     O(this.springs, s => {
       if (p.body.velocity.y < -20 || Math.abs(p.x - s.x) > 12) return;
       this.kick = F.spring;
@@ -345,7 +345,7 @@ class Road extends Phaser.Scene {
     O(this.foes, f => {
       if (f.dead) return;
       const above = p.body.velocity.y > 30 && p.body.bottom < f.body.y + 10;
-      if (above || this.dashT > 0 || S.spicy > 0) {
+      if (above || this.dashT > 0 || S.power > 0) {
         this.squash(f);
         if (above) {
           this.kick = I.jump ? -330 : -210;
@@ -377,7 +377,7 @@ class Road extends Phaser.Scene {
     this.events.once('shutdown', () => this.events.off('postupdate', sync));
     if (!this.game.ready) {
       this.game.ready = true;
-      const hero = this.textures.get('fox'),
+      const hero = this.textures.get('hero'),
         frame = hero.get(0);
       UI.hero = {
         src: hero.getSourceImage().toDataURL(),
@@ -473,33 +473,33 @@ class Road extends Phaser.Scene {
     (c.rocks || []).forEach(([x, a, b]) => {
       for (let y = a; y <= b; y++) add(this.rocks, at(x), y * T + 8, 'rock').body.setSize(16, 16);
     });
-    (c.burrs || []).forEach(x => add(this.thorn, at(x), top(x) * T - 7, 'bramble').body.setSize(12, 9));
-    (c.drums || []).forEach(x => add(this.springs, at(x), top(x) * T - 9, 'spring', 0));
+    (c.spikes || []).forEach(x => add(this.spikes, at(x), top(x) * T - 7, 'spikes').body.setSize(12, 9));
+    (c.springs || []).forEach(x => add(this.springs, at(x), top(x) * T - 9, 'spring', 0));
     (c.clouds || []).forEach(([x, y]) =>
       add(this.clouds, (x0 + x + 1.5) * T, y * T + 6, 'cloud')
         .body.setSize(46, 9)
         .setOffset(2, 2),
     );
-    (c.gimbap || []).forEach(([x, y, k]) => {
-      for (let i = 0; i < k; i++) add(this.flies, at(x + i), y * T + 6, 'fly', i % 2).body.setSize(14, 14);
+    (c.items || []).forEach(([x, y, k]) => {
+      for (let i = 0; i < k; i++) add(this.stars, at(x + i), y * T + 6, 'item', i % 2).body.setSize(14, 14);
     });
-    if (n && c.gift) {
-      const k = n % RUN.pouchEvery === 0 ? 'pouch' : n % RUN.kimchiEvery === 0 ? 'flask' : '';
+    if (n && c.bonus) {
+      const k = n % RUN.bonusEvery === 0 ? 'bonus' : n % RUN.powerEvery === 0 ? 'power' : '';
       if (k) {
-        const s = add(this.gifts, at(c.gift[0]), c.gift[1] * T + 4, k);
+        const s = add(this.bonusBoxes, at(c.bonus[0]), c.bonus[1] * T + 4, k);
         s.kind = k;
       }
     }
-    (c.onggi || []).forEach(x => {
-      const f = add(this.foes, at(x), top(x) * T - 9, 'snuffer').play('snuff');
+    (c.walkers || []).forEach(x => {
+      const f = add(this.foes, at(x), top(x) * T - 9, 'walker').play('walk');
       f.kind = 's';
       f.home = f.x;
       f.hop = x % 3;
       f.body.setSize(14, 14).setOffset(3, 5).setGravityY(900);
       f.setVelocityX(-26);
     });
-    (c.wisps || []).forEach(([x, y]) => {
-      const f = add(this.foes, at(x), y * T, 'moth').play('flap');
+    (c.flyers || []).forEach(([x, y]) => {
+      const f = add(this.foes, at(x), y * T, 'flyer').play('flap');
       f.kind = 'm';
       f.ph = x;
       f.body.setSize(16, 11).setOffset(4, 4).setAllowGravity(false);
@@ -561,7 +561,7 @@ class Road extends Phaser.Scene {
     if (c > comboOf(S.streak - 1)) this.pop(`${WORDS.combo} ×${c}`, this.p.x, this.p.y - 24);
   }
   gain(n) {
-    this.bonus += n * comboOf(S.streak) * (S.spicy > 0 ? 2 : 1);
+    this.bonus += n * comboOf(S.streak) * (S.power > 0 ? 2 : 1);
     this.tally();
   }
   tally() {
@@ -634,7 +634,7 @@ class Road extends Phaser.Scene {
     this.tweens.add({ targets: f, alpha: 0, delay: 220, duration: 260, onComplete: () => f.destroy() });
   }
   hurt(why) {
-    if (this.over || S.state !== 'play' || (!why && (this.safe > 0 || this.dashT > 0 || S.spicy > 0))) return;
+    if (this.over || S.state !== 'play' || (!why && (this.safe > 0 || this.dashT > 0 || S.power > 0))) return;
     S.streak = 0;
     S.hp--;
     UI.hud();
@@ -697,7 +697,7 @@ class Road extends Phaser.Scene {
       cam = this.cameras.main;
     v.setPosition(Math.round(p.x), Math.round(p.y) + 13);
     v.setAlpha(this.safe > 0 && !this.over && ((this.t * 12) | 0) % 2 ? 0.35 : 1);
-    if (S.spicy > 0 && (S.spicy > 1.5 || ((S.spicy * 8) | 0) % 2)) v.setTint(0xffb08a);
+    if (S.power > 0 && (S.power > 1.5 || ((S.power * 8) | 0) % 2)) v.setTint(0xffb08a);
     else v.clearTint();
     this.halo.setPosition(p.x + this.face * 13, p.y + 5);
     this.fog.setPosition(this.mist, (ROWS * T) / 2 - 20 + Math.sin(this.t * 1.6) * 6);
@@ -765,7 +765,7 @@ class Road extends Phaser.Scene {
     I.hit = {};
     if (play) {
       S.time += d;
-      S.spicy = Math.max(0, S.spicy - d);
+      S.power = Math.max(0, S.power - d);
     }
     this.safe = Math.max(0, this.safe - d);
     this.stun = Math.max(0, this.stun - d);
@@ -820,7 +820,7 @@ class Road extends Phaser.Scene {
       b.setGravityY(b.velocity.y > 0 ? F.fall : F.rise);
       if (b.velocity.y > F.maxFall) p.setVelocityY(F.maxFall);
     }
-    if (S.spicy > 0 && !calm && ((this.t * 20) | 0) % 2) this.fire.explode(1, p.x - this.face * 8, p.y + 6);
+    if (S.power > 0 && !calm && ((this.t * 20) | 0) % 2) this.fire.explode(1, p.x - this.face * 8, p.y + 6);
     this.prevY = b.velocity.y;
     v.setFlipX(this.face < 0);
     if (this.over) {
@@ -839,7 +839,7 @@ class Road extends Phaser.Scene {
     this.look += (this.face * VW * 0.14 - this.look) * Math.min(1, d * 2.2);
     cam.setFollowOffset(-this.look, 8);
     if (!play) return;
-    // The mist: slower than Bori at first, never more than a screen behind
+    // The mist: slower than the hero at first, never more than a screen behind
     if (!only) {
       this.mist = Math.max(this.mist + mistSpeed(S.dist) * d * Math.min(1, this.t / 3), p.x - VW * 0.95);
       if (p.x - this.mist < 26 && !this.safe) this.hurt('mist');

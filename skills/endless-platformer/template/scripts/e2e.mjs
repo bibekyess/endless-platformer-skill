@@ -46,7 +46,7 @@ async function device(built) {
   ok(!calls.length, 'device: no requests to a server');
   await a.context().close();
   // A long log, on every screen shape
-  const t = Date.now(), runs = Array.from({ length: 400 }, (_, i) => ({ score: 120000 - i * 290, dist: 1500 - i * 3, gimbap: 90, stomps: 12, pouches: 1, ms: 60000, at: t - (i % 90) * 36e5 * (i < 3 ? 40 : 1), number: i + 1, name: '가나다라마바사아자차카타' }));
+  const t = Date.now(), runs = Array.from({ length: 400 }, (_, i) => ({ score: 120000 - i * 290, dist: 1500 - i * 3, items: 90, stomps: 12, bonuses: 1, ms: 60000, at: t - (i % 90) * 36e5 * (i < 3 ? 40 : 1), number: i + 1, name: '가나다라마바사아자차카타' }));
   const seed = { fn: ([k, v]) => localStorage.setItem(k, v), arg: ['KEY:runs'.replace('KEY', KEY), JSON.stringify(runs)] };
   await Promise.all(Object.entries({ desktop: { viewport: { width: 1000, height: 560 } }, phone: devices['iPhone 13'], sideways: devices['iPhone 13 landscape'] }).map(async ([k, o]) => {
     const p = await open(h.url, o, seed);

@@ -10,7 +10,8 @@ description: >
 
 # Endless platformer
 
-Start from `template/`, a finished and tested game (Bori's Lantern Run). Change it to fit the request. Do not
+Start from `template/`, a finished and tested game (Pip's Starlight Run: a small fox catching stars). It is a starting
+point, not the result: turn it into the user's own idea. Do not
 rewrite the engine: most of its details fix bugs that were found by playtesting.
 
 Needs Node 22.13+. No GPU. 4 GB of RAM is enough. The browser tests also need Playwright and Chromium. They find both by
@@ -38,18 +39,21 @@ Copy this list and tick it off.
 [ ] 5 Scores     [ ] 6 Look              [ ] 7 Test       [ ] 8 Deliver
 ```
 
-1. **Brief.** Settle the hero, 3 or 4 places, the collectible, power-up, enemies, chaser and language. Find out where the game
-   will be opened: its own address, or inside another site or app (`references/publishing.md`). Choose sensible defaults
-   and state them. Ask only what you cannot decide.
+1. **Brief.** The game must come from the user's idea: their hero, world, culture and language. Settle the hero, 3 or 4
+   places, the collectible, power-up, enemies and chaser. If the user gave an idea, choose sensible defaults for the rest,
+   state them in a few lines and start. If they gave none, offer three short and very different ideas (see "Ideas" in
+   `references/art-and-themes.md`) and let them choose. Find out where the game will be opened: its own address, or inside
+   another site or app (`references/publishing.md`). Ask only what you cannot decide.
 2. **Copy and run.** Copy `template/` into the project (without `node_modules`, `dist`, `data`), then
    `npm install && npm run build`. In an existing Vite project, follow `references/integrate.md`. Confirm the
    untouched game builds before changing it.
-3. **Theme.** All art is included as code in `src/art.js` and `src/scenery.js`: there are no image files to look for. Keep
-   the included hero, enemies, items and places unless new ones were asked for. To make new ones, read
-   `references/art-and-themes.md` and change one thing at a time, checking a screenshot after each. Change `KEY` in
-   `src/config.js`, the title, subtitle and intro in `game.json`, the pop-up
-   words and item name in `src/words.js`, the wording in `src/ui.js` and `src/main.js`, and the description in `index.html`.
-   For another language or culture, also change or remove `ko` in `src/themes.js`, then search `src/` for what is left.
+3. **Theme.** All art is code in `src/art.js` and `src/scenery.js`: there are no image files to look for. Redraw the hero,
+   the collectible, the enemies and the places for the user's idea. Reuse a sample sprite only where it truly fits, or when
+   the user asks to keep it. Read `references/art-and-themes.md`, change one thing at a time and check a screenshot after
+   each. Also change `KEY` in `src/config.js`, `game.json` (title, subtitle, intro), the pop-up words, tips and item name in
+   `src/words.js`, the names in `src/themes.js`, the tune in `src/sound.js` and the description in `index.html`.
+   For another language, also translate the text in `src/ui.js` and `src/main.js` and set `<html lang>`. Finish by searching
+   `src/` and `index.html` for `Pip`, `star` and `fox`, so that nothing of the sample is left by accident.
 4. **Sections.** Read `references/road-design.md`. Edit `src/chunks.js`, and run `npm run check` after every edit.
 5. **Scores.** Read `references/scores.md`. Keep `"scores": "device"` unless a shared leaderboard was asked for and a
    server can stay on. Fill in `event` only if the user gave dates.

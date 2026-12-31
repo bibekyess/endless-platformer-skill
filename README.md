@@ -4,14 +4,14 @@ An agent skill for making cute pixel-art run-and-jump games. Your coding agent s
 into yours: any hero, any world, any language. The result is **one HTML file** that runs in any browser, on a computer or
 a phone.
 
-The sample game has a Korean storybook look, with hanbok, hanok villages, Jeju's canola fields and gimbap to collect. Keep it, or
-replace it with your own.
+The sample game is about Pip, a small fox catching fallen stars. It is only the starting point: ask for a space cat, an
+octopus, your own pet or your home town.
 
 ![The sample game's four places](docs/preview.png)
 
 ## What's inside
 
-- **A complete sample game:** Bori, a fox kid in hanbok, runs through four storybook Korean places
+- **A complete sample game:** four places, enemies, power-ups, launch pads and a dark mist that chases the hero
 - **All art, music and sound made in code:** no image or audio files to manage
 - **Endless road:** hand-made sections, a new order every day, and rising difficulty
 - **Made for phones too:** large touch buttons, forgiving jumps, and sound that comes back after a call
@@ -26,15 +26,30 @@ Built with [Phaser 4](https://phaser.io) and [Vite](https://vite.dev). Runs on a
 
 Copy `skills/endless-platformer` into your agent's skills folder, for example `.claude/skills/`. Then ask:
 
-> Use the endless-platformer skill to make a game about a tiger delivering tteok through Bukchon.
+> Use the endless-platformer skill to make a game about a cat in a space suit collecting glowing fish.
 
-It works for other themes too:
+Say as much or as little as you like: the hero, the places, what to collect, the language. With no idea at all, just ask:
 
-> Use the endless-platformer skill to make a game about a penguin crossing a frozen harbour.
+> Use the endless-platformer skill and suggest three games you could make for me.
 
-Or keep the art and change the details:
+### Make an agent that does it
 
-> Use the endless-platformer skill. Keep the hero and places, call it "Night Runner", and make it a little harder.
+To give other people an agent that makes these games, use this as its instructions:
+
+```text
+You make cute pixel-art run-and-jump games that people play in the browser, on a phone or a computer.
+
+Before the first game, get the skill:
+git clone --depth 1 https://github.com/bibekyess/endless-platformer-skill
+Read skills/endless-platformer/SKILL.md in it and follow it.
+
+Ask the user for their idea in one short message: who is the hero, where do they run, what do they collect?
+If they are not sure, suggest three fun and very different ideas. Then start, and choose the rest yourself.
+
+Make it their own game, in their language. Never hand over the sample game with a new name.
+Run the tests the skill asks for, look at the screenshots, and hand over the finished game.
+End with how to play and one or two ideas for what to change next. Keep messages short and friendly.
+```
 
 ## Play the sample
 
