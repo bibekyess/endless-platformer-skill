@@ -1,0 +1,17 @@
+// All sound is synthesised. The tune is an original pentatonic melody over a janggu-style beat.
+export const Snd={key:0,ctx:null,muted:false,step:0,next:0,
+ start(){try{this.ctx??=new AudioContext();this.ctx.resume().catch(()=>{});if(!this.out){this.out=this.ctx.createGain();this.out.gain.value=this.muted?0:.5;this.out.connect(this.ctx.destination);this.next=this.ctx.currentTime+.1;setInterval(()=>this.tick(),60)}}catch{}},
+ mute(m){this.muted=m;if(this.out)this.out.gain.value=m?0:.5},
+ note(f,t,d,v,type='triangle',to){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(this.out);o.start(t);o.stop(t+d+.02)},
+ // Nine-beat bars like a semachi drum pattern: kung is the low skin, deok the high one.
+ tick(){if(!this.ctx||this.ctx.state!=='running'||this.hush)return;if(this.next<this.ctx.currentTime)this.next=this.ctx.currentTime+.05;const hz=n=>146.83*2**((n+this.key)/12);
+  while(this.next<this.ctx.currentTime+.2){const s=this.step++%72,b=s%9,bar=s/9|0,t=this.next;
+   if(b===0||b===5)this.note(110,t,.22,.26,'sine',62);if(b===0||b===3||b===6||b===8)this.note(820,t,.05,.05,'square',420);
+   if(b===0)this.note(hz([0,0,5,7,0,10,7,0][bar]-12),t,1.1,.1);
+   const tune=[7,,10,12,,,10,7,, 5,,7,3,,,0,,, 5,,7,10,,12,15,,, 12,,10,7,,,,,, 15,,17,19,,,17,15,, 12,,15,10,,,7,,, 10,,12,7,,5,3,,5, 0,,,,,,,,][s];
+   if(tune!==undefined){this.note(hz(tune+12),t,.5,.12,'triangle');this.note(hz(tune+12)*1.004,t+.01,.22,.03,'square')}this.next+=.155}},
+ fx(k,n=0){if(!this.ctx||!this.out)return;const t=this.ctx.currentTime,N=(...a)=>this.note(...a);
+  ({over:()=>[440,370,294,220].forEach((f,i)=>N(f,t+i*.16,.5,.12)),spicy:()=>[440,587,880,1175].forEach((f,i)=>N(f,t+i*.05,.25,.1,'square')),bonk:()=>N(150,t,.1,.2,'triangle',80),jump:()=>N(260,t,.16,.16,'triangle',520),fly:()=>N(587*[1,1.125,1.25,1.5,1.667,2][n%6],t,.16,.12,'sine'),stomp:()=>{N(1200,t,.4,.1,'sine');N(1790,t,.3,.06,'sine');N(180,t,.1,.2,'square',70)},hurt:()=>N(320,t,.35,.14,'sawtooth',80),
+   dash:()=>N(180,t,.2,.12,'sawtooth',900),rock:()=>{[90,70,120].forEach((f,i)=>N(f,t+i*.05,.14,.22,'square',40))},lamp:()=>[294,440,587].forEach((f,i)=>N(f,t+i*.09,.5,.13)),spring:()=>N(140,t,.3,.2,'triangle',760),
+   pane:()=>[784,988,1175,1568].forEach((f,i)=>N(f,t+i*.06,.4,.09,'sine')),win:()=>[294,370,440,587,740,880].forEach((f,i)=>N(f,t+i*.13,1.2,.12))})[k]()}
+};
