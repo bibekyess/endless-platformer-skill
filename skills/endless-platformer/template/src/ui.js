@@ -11,8 +11,9 @@ const flame=on=>`<svg viewBox="0 0 10 14" class="${on?'':'off'}"><path d="M5 0C7
 const star='<svg viewBox="0 0 18 18" role="img" aria-label="Winning place"><path d="M9 1l2.500 5.200 5.700.7-4.200 3.900 1.100 5.700L9 13.700l-5.100 2.800L5 10.800.800 6.900l5.700-.7z" fill="#ffd978"/></svg>',wins=r=>r<=(event?.winners||0);
 const row=(p,extra='')=>`<li class="${wins(p.rank)?'win ':''}${p.me?'me ':''}${extra}"><span>${p.rank}</span><span>${esc(p.name)}${wins(p.rank)?star:''}</span><span>${n(p.score)}</span></li>`;
 // Times show in the event's time zone, or in the player's own when there is no event
-const zone=event?'Etc/GMT'+(event.utcOffsetHours>0?'-':'+')+Math.abs(Math.trunc(event.utcOffsetHours)):undefined;
-const when=at=>new Date(at).toLocaleString('en',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:zone});
+// Shifting the time and printing it as UTC also works for part-hour offsets, such as 5.75
+const zone=event?'UTC':undefined,local=at=>new Date(at+(event?event.utcOffsetHours*36e5:0));
+const when=at=>local(at).toLocaleString('en',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:zone});
 const runRow=(r,i,latest)=>`<li class="run ${r.number===latest?'me':''}"><span>${i+1}</span><span>${when(r.at)}${counts(r,event)?'':' <small>practice</small>'}</span><span>${r.dist} m</span><span>${n(r.score)}</span></li>`;
 const left=ms=>{const h=Math.ceil(ms/36e5);return h>48?Math.ceil(h/24)+' days':h>1?h+' hours':'less than an hour'};
 export const comboOf=s=>Math.min(5,1+Math.floor(s/10));
@@ -24,7 +25,7 @@ export const UI={act:{},latest:0,clean:cleanName,
  hide(){$('panel').hidden=true;$('hud').hidden=$('pad').hidden=false;document.activeElement?.blur()},
  // What the event is doing now, in one sentence. Empty when there is no event
  note(){const m=this.eventNote();return m?`<p>${esc(m)}</p>`:''},
- eventNote(){if(!event)return'';const end=Date.parse(event.end),last=new Date(end-1).toLocaleDateString('en',{month:'long',day:'numeric',timeZone:zone}),ph=phase();
+ eventNote(){if(!event)return'';const end=Date.parse(event.end),last=local(end-1).toLocaleDateString('en',{month:'long',day:'numeric',timeZone:zone}),ph=phase();
   return ph==='before'?`Starts in ${left(Date.parse(event.start)-now())}. Runs until then are practice.`:ph==='open'?`${event.message?event.message+'. ':''}Ends ${last}, ${left(end-now())} left.`:`This event ended on ${last}. Runs are now just for fun.`},
  // The box beside the menu: your best runs, or the shared leaderboard when there is a score server
  boardBox(){const runs=me.runs,all=runs.length?`<button class="go alt small" data-a="runs">${runs.length===1?"See my run":`See all ${n(runs.length)} runs`}</button>`:'';
